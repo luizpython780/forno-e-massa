@@ -1,0 +1,1158 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="description"
+        content="Explore o cardápio demonstrativo do Forno & Massa. Conheça nossas pizzas artesanais, bebidas e opções de personalização.">
+
+    <meta name="theme-color" content="#f5f2eb">
+
+    <title>Cardápio | Forno &amp; Massa</title>
+
+    <link rel="preconnect"
+        href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+    <!-- =====================================
+         CABEÇALHO
+    ====================================== -->
+
+    <header class="header">
+
+        <a
+            href="index.html#inicio"
+            class="logo"
+            aria-label="Forno e Massa - Início">
+
+            FORNO<span>&amp;</span>MASSA
+
+        </a>
+
+        <nav
+            class="nav"
+            id="nav"
+            aria-label="Navegação principal">
+
+            <a href="index.html#inicio">
+                Início
+            </a>
+
+            <a
+                href="cardapio.html"
+                aria-current="page">
+
+                Cardápio
+
+            </a>
+
+            <a href="index.html#historia">
+                Nossa história
+            </a>
+
+            <a href="#pedido" data-cart-open>
+                Meu pedido
+            </a>
+
+        </nav>
+
+        <a href="#pedido"
+            class="header-button"
+            data-cart-open>
+
+            Meu pedido
+
+            <span aria-hidden="true">↗</span>
+
+        </a>
+
+
+        <!-- BOTÃO DO CARRINHO -->
+
+        <button
+            type="button"
+            class="cart-toggle"
+            id="cart-toggle"
+            aria-label="Abrir carrinho, 0 itens"
+            aria-haspopup="dialog"
+            aria-controls="cart-dialog"
+            hidden>
+
+            <svg
+                class="cart-icon"
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false">
+
+                <path d="M3 3h2l2.4 12h12.2l2.4-8H6"/>
+
+                <circle cx="9" cy="20" r="1"/>
+
+                <circle cx="19" cy="20" r="1"/>
+
+            </svg>
+
+            <span class="cart-toggle-label">
+                Carrinho
+            </span>
+
+            <span
+                class="cart-badge"
+                id="cart-badge"
+                aria-hidden="true">
+
+                0
+
+            </span>
+
+        </button>
+
+
+        <!-- MENU MOBILE -->
+
+        <button
+            type="button"
+            class="menu-toggle"
+            id="menu-toggle"
+            aria-label="Abrir menu"
+            aria-expanded="false"
+            aria-controls="nav">
+
+            ☰
+
+        </button>
+
+    </header>
+
+
+    <!-- =====================================
+         CONTEÚDO PRINCIPAL
+    ====================================== -->
+
+    <main id="main-content">
+
+        <noscript>
+
+            <p>
+                Ative o JavaScript do navegador para
+                utilizar o cardápio completo e o
+                carrinho de pedidos.
+            </p>
+
+        </noscript>
+
+
+        <!-- =================================
+             CARDÁPIO COMPLETO
+        ================================== -->
+
+        <section
+            class="menu section"
+            id="cardapio"
+            aria-labelledby="menu-title">
+
+            <div class="menu-heading">
+
+                <div>
+
+                    <span class="section-label">
+
+                        ESCOLHA SEU SABOR
+
+                    </span>
+
+                    <h2 id="menu-title">
+
+                        Nosso <em>cardápio.</em>
+
+                    </h2>
+
+                </div>
+
+                <p>
+
+                    Explore nossas pizzas artesanais
+                    e bebidas. Encontre seus sabores
+                    favoritos e monte seu pedido.
+
+                </p>
+
+            </div>
+
+
+            <!-- =================================
+                 LISTA DE PRODUTOS
+
+                 O JavaScript carregará o catálogo
+                 completo neste recipiente.
+
+                 Os três produtos abaixo serão
+                 utilizados como contingência.
+            ================================== -->
+
+            <div class="pizza-grid" id="product-grid">
+
+
+                <!-- MARGHERITA -->
+
+                <article
+                    class="pizza-card"
+                    data-category="tradicionais"
+                    data-product-id="margherita"
+                    data-product-type="pizza">
+
+                    <div class="pizza-image">
+
+                        <img
+                            src="assets/images/pizzas/tradicionais/margherita.webp"
+                            alt="Pizza Margherita"
+                            width="800"
+                            height="600"
+                            loading="lazy"
+                            decoding="async">
+
+                        <span class="pizza-number">
+                            01
+                        </span>
+
+                    </div>
+
+                    <div class="pizza-info">
+
+                        <div class="pizza-title">
+
+                            <h3>Margherita</h3>
+
+                            <span>R$ 42,00</span>
+
+                        </div>
+
+                        <p>
+
+                            Molho artesanal de tomate,
+                            muçarela, manjericão e azeite.
+                            • Tamanho M — 30 cm.
+
+                        </p>
+
+                        <button
+                            type="button"
+                            class="add-button"
+                            data-name="Margherita"
+                            data-price="42"
+                            aria-label="Adicionar Margherita ao pedido">
+
+                            Adicionar ao pedido
+
+                            <span aria-hidden="true">
+                                +
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- PEPPERONI -->
+
+                <article
+                    class="pizza-card"
+                    data-category="tradicionais"
+                    data-product-id="pepperoni"
+                    data-product-type="pizza">
+
+                    <div class="pizza-image">
+
+                        <img
+                            src="assets/images/pizzas/tradicionais/pepperoni.webp"
+                            alt="Pizza Pepperoni"
+                            width="800"
+                            height="600"
+                            loading="lazy"
+                            decoding="async">
+
+                        <span class="pizza-number">
+                            02
+                        </span>
+
+                    </div>
+
+                    <div class="pizza-info">
+
+                        <div class="pizza-title">
+
+                            <h3>Pepperoni</h3>
+
+                            <span>R$ 49,00</span>
+
+                        </div>
+
+                        <p>
+
+                            Muçarela, pepperoni e
+                            molho artesanal da casa.
+                            • Tamanho M — 30 cm.
+
+                        </p>
+
+                        <button
+                            type="button"
+                            class="add-button"
+                            data-name="Pepperoni"
+                            data-price="49"
+                            aria-label="Adicionar Pepperoni ao pedido">
+
+                            Adicionar ao pedido
+
+                            <span aria-hidden="true">
+                                +
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- ESPECIAL DA CASA -->
+
+                <article
+                    class="pizza-card"
+                    data-category="especiais"
+                    data-product-id="especial-da-casa"
+                    data-product-type="pizza">
+
+                    <div class="pizza-image">
+
+                        <img
+                            src="assets/images/pizzas/especiais/especial-da-casa.webp"
+                            alt="Pizza Especial da Casa"
+                            width="800"
+                            height="600"
+                            loading="lazy"
+                            decoding="async">
+
+                        <span class="pizza-number">
+                            03
+                        </span>
+
+                    </div>
+
+                    <div class="pizza-info">
+
+                        <div class="pizza-title">
+
+                            <h3>Especial da Casa</h3>
+
+                            <span>R$ 54,00</span>
+
+                        </div>
+
+                        <p>
+
+                            Muçarela, bacon, calabresa,
+                            tomate, cebola e molho especial.
+                            • Tamanho M — 30 cm.
+
+                        </p>
+
+                        <button
+                            type="button"
+                            class="add-button"
+                            data-name="Especial da Casa"
+                            data-price="54"
+                            aria-label="Adicionar Especial da Casa ao pedido">
+
+                            Adicionar ao pedido
+
+                            <span aria-hidden="true">
+                                +
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <!-- =================================
+                 RESUMO DO PEDIDO
+            ================================== -->
+
+            <p class="order-intro" id="pedido">
+
+                Monte seu pedido utilizando
+                o cardápio acima.
+
+            </p>
+
+            <div id="cart-inline-host">
+
+                <div
+                    class="order-summary"
+                    id="order-summary"
+                    aria-labelledby="order-title"
+                    hidden>
+
+                    <h3 id="order-title">
+
+                        Seu pedido
+
+                    </h3>
+
+                    <span
+                        id="order-count"
+                        role="status"
+                        aria-live="polite">
+
+                        0 itens
+
+                    </span>
+
+                    <div
+                        class="order-items"
+                        id="order-items">
+                    </div>
+
+                    <strong id="order-total">
+
+                        Total: R$ 0,00
+
+                    </strong>
+
+                    <button
+                        type="button"
+                        id="finish-order"
+                        aria-describedby="checkout-notice"
+                        disabled>
+
+                        Finalizar pedido ↗
+
+                    </button>
+
+                    <p
+                        class="checkout-notice"
+                        id="checkout-notice">
+
+                        Ambiente demonstrativo.
+                        Nenhum pedido ou pagamento real
+                        será realizado.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================
+         RODAPÉ
+    ====================================== -->
+
+    <footer class="footer">
+
+        <a
+            href="index.html#inicio"
+            class="logo"
+            aria-label="Forno e Massa - Início">
+
+            FORNO<span>&amp;</span>MASSA
+
+        </a>
+
+        <div class="footer-information">
+
+            <p>
+
+                © 2026 Forno &amp; Massa.
+
+            </p>
+
+            <p>
+
+                Projeto demonstrativo desenvolvido pela DevWeb.
+
+            </p>
+
+            <p>
+
+                Não realiza vendas, pagamentos
+                ou pedidos reais.
+
+            </p>
+
+        </div>
+
+        <a href="#main-content">
+
+            Voltar ao topo
+
+            <span aria-hidden="true">↑</span>
+
+        </a>
+
+    </footer>
+
+
+    <!-- =====================================
+         JANELA DE PERSONALIZAÇÃO DAS PIZZAS
+    ====================================== -->
+
+    <dialog
+        class="customization-dialog"
+        id="customization-dialog"
+        aria-labelledby="customization-title">
+
+        <form
+            class="customization-panel"
+            id="customization-form"
+            method="dialog">
+
+
+            <!-- CABEÇALHO DA PERSONALIZAÇÃO -->
+
+            <header class="customization-header">
+
+                <div class="customization-heading">
+
+                    <span class="customization-eyebrow">
+
+                        MONTE SUA PIZZA
+
+                    </span>
+
+                    <h2 id="customization-title">
+
+                        Personalize seu pedido
+
+                    </h2>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="customization-close"
+                    id="customization-close"
+                    aria-label="Fechar personalização"
+                    autofocus>
+
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        aria-hidden="true"
+                        focusable="false">
+
+                        <path d="M18 6 6 18"/>
+
+                        <path d="m6 6 12 12"/>
+
+                    </svg>
+
+                </button>
+
+            </header>
+
+
+            <!-- CONTEÚDO DA PERSONALIZAÇÃO -->
+
+            <div
+                class="customization-content"
+                id="customization-content">
+
+
+                <!-- INFORMAÇÕES DO PRODUTO -->
+
+                <section
+                    class="customization-product"
+                    aria-labelledby="customization-product-name">
+
+                    <div
+                        class="customization-product-image"
+                        id="customization-image-host">
+
+                        <!--
+                            Imagem WebP inserida
+                            pelo JavaScript.
+                        -->
+
+                    </div>
+
+                    <div class="customization-product-info">
+
+                        <span
+                            class="customization-category"
+                            id="customization-category">
+                        </span>
+
+                        <h3 id="customization-product-name">
+
+                            Pizza selecionada
+
+                        </h3>
+
+                        <p id="customization-description">
+                        </p>
+
+                        <span class="customization-image-notice">
+
+                            Imagem ilustrativa
+
+                        </span>
+
+                    </div>
+
+                </section>
+
+
+                <!-- SELEÇÃO DE TAMANHO -->
+
+                <fieldset
+                    class="customization-section"
+                    id="customization-size-section">
+
+                    <legend class="customization-section-title">
+
+                        Escolha o tamanho
+
+                        <span class="customization-required">
+
+                            Obrigatório
+
+                        </span>
+
+                    </legend>
+
+                    <p
+                        class="customization-section-description"
+                        id="customization-size-help">
+
+                        Selecione o tamanho da sua pizza.
+
+                    </p>
+
+                    <div
+                        class="customization-size-options"
+                        id="customization-size-options"
+                        aria-describedby="customization-size-help">
+
+                        <!--
+                            Tamanhos gerados
+                            pelo JavaScript.
+                        -->
+
+                    </div>
+
+                </fieldset>
+
+
+                <!-- SELEÇÃO DE BORDA -->
+
+                <fieldset
+                    class="customization-section"
+                    id="customization-border-section">
+
+                    <legend class="customization-section-title">
+
+                        Escolha a borda
+
+                    </legend>
+
+                    <p
+                        class="customization-section-description"
+                        id="customization-border-help">
+
+                        Selecione a borda tradicional
+                        ou uma das opções recheadas.
+
+                    </p>
+
+                    <div
+                        class="customization-options"
+                        id="customization-border-options"
+                        aria-describedby="customization-border-help">
+
+                        <!--
+                            Bordas geradas conforme
+                            o grupo da pizza.
+                        -->
+
+                    </div>
+
+                </fieldset>
+
+
+                <!-- INGREDIENTES ADICIONAIS -->
+
+                <fieldset
+                    class="customization-section"
+                    id="customization-extras-section">
+
+                    <legend class="customization-section-title">
+
+                        Ingredientes adicionais
+
+                        <span class="customization-optional">
+
+                            Opcional
+
+                        </span>
+
+                    </legend>
+
+                    <p
+                        class="customization-section-description"
+                        id="customization-extras-help">
+
+                        Acrescente seus ingredientes favoritos.
+
+                    </p>
+
+                    <div
+                        class="customization-options"
+                        id="customization-extra-options"
+                        aria-describedby="customization-extras-help">
+
+                        <!--
+                            Adicionais carregados
+                            diretamente do catálogo.
+                        -->
+
+                    </div>
+
+                </fieldset>
+
+
+                <!-- OBSERVAÇÕES PERSONALIZADAS -->
+
+                <section class="customization-section">
+
+                    <label
+                        class="customization-section-title"
+                        for="customization-notes">
+
+                        Observações
+
+                        <span class="customization-optional">
+
+                            Opcional
+
+                        </span>
+
+                    </label>
+
+                    <p
+                        class="customization-section-description"
+                        id="customization-notes-help">
+
+                        Informe suas preferências de preparo,
+                        sem incluir dados pessoais.
+
+                    </p>
+
+                    <textarea
+                        class="customization-notes"
+                        id="customization-notes"
+                        name="observacoes"
+                        rows="3"
+                        maxlength="250"
+                        placeholder="Ex.: sem cebola, bem assada..."
+                        aria-describedby="customization-notes-help customization-notes-count"></textarea>
+
+                    <div class="customization-notes-footer">
+
+                        <span
+                            class="customization-notes-count"
+                            id="customization-notes-count">
+
+                            0/250 caracteres
+
+                        </span>
+
+                    </div>
+
+                </section>
+
+
+                <!-- CONTROLE DE QUANTIDADE -->
+
+                <section
+                    class="customization-section customization-quantity-section"
+                    aria-labelledby="customization-quantity-title">
+
+                    <div class="customization-quantity-info">
+
+                        <h3
+                            class="customization-section-title"
+                            id="customization-quantity-title">
+
+                            Quantidade
+
+                        </h3>
+
+                        <p class="customization-section-description">
+
+                            Quantas pizzas com essa configuração?
+
+                        </p>
+
+                    </div>
+
+                    <div
+                        class="customization-quantity-controls"
+                        role="group"
+                        aria-label="Quantidade de pizzas">
+
+                        <button
+                            type="button"
+                            class="customization-quantity-button"
+                            id="customization-decrease"
+                            aria-label="Diminuir quantidade"
+                            disabled>
+
+                            −
+
+                        </button>
+
+                        <output
+                            class="customization-quantity-value"
+                            id="customization-quantity"
+                            aria-label="Quantidade selecionada">
+
+                            1
+
+                        </output>
+
+                        <button
+                            type="button"
+                            class="customization-quantity-button"
+                            id="customization-increase"
+                            aria-label="Aumentar quantidade"
+                            disabled>
+
+                            +
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+
+                <!-- MENSAGENS DE VALIDAÇÃO -->
+
+                <p
+                    class="customization-error"
+                    id="customization-error"
+                    role="alert"
+                    hidden>
+                </p>
+
+            </div>
+
+
+            <!-- RODAPÉ DA PERSONALIZAÇÃO -->
+
+            <footer class="customization-footer">
+
+                <div class="customization-price-summary">
+
+                    <div class="customization-unit-price">
+
+                        <span>Valor unitário</span>
+
+                        <strong id="customization-unit-price">
+
+                            R$ 0,00
+
+                        </strong>
+
+                    </div>
+
+                    <div
+                        class="customization-total-price"
+                        role="status"
+                        aria-live="polite"
+                        aria-atomic="true">
+
+                        <span>Total</span>
+
+                        <strong id="customization-total">
+
+                            R$ 0,00
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="button button-primary customization-add"
+                    id="customization-add"
+                    disabled>
+
+                    <span>Adicionar ao pedido</span>
+
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false">
+
+                        <path d="M3 3h2l2.4 12h12.2l2.4-8H6"/>
+
+                        <circle cx="9" cy="20" r="1"/>
+
+                        <circle cx="19" cy="20" r="1"/>
+
+                    </svg>
+
+                </button>
+
+                <button
+                    type="button"
+                    class="button button-outline customization-cancel"
+                    id="customization-cancel">
+
+                    Voltar ao cardápio
+
+                </button>
+
+                <p class="customization-demo-notice">
+
+                    Ambiente demonstrativo.
+                    Nenhum pedido real será realizado.
+
+                </p>
+
+            </footer>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- =====================================
+         CARRINHO LATERAL
+    ====================================== -->
+
+    <dialog
+        class="cart-dialog"
+        id="cart-dialog"
+        aria-labelledby="cart-dialog-title">
+
+        <div class="cart-panel">
+
+
+            <!-- CABEÇALHO DO CARRINHO -->
+
+            <header class="cart-header">
+
+                <div class="cart-heading">
+
+                    <span class="cart-eyebrow">
+
+                        FORNO &amp; MASSA
+
+                    </span>
+
+                    <h2 id="cart-dialog-title">
+
+                        Meu carrinho
+
+                    </h2>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="cart-close"
+                    id="cart-close"
+                    aria-label="Fechar carrinho">
+
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        aria-hidden="true"
+                        focusable="false">
+
+                        <path d="M18 6 6 18"/>
+
+                        <path d="m6 6 12 12"/>
+
+                    </svg>
+
+                </button>
+
+            </header>
+
+
+            <!-- CONTEÚDO DO CARRINHO -->
+
+            <div class="cart-content" id="cart-content">
+
+
+                <!-- ESTADO VAZIO -->
+
+                <div
+                    class="cart-empty"
+                    id="cart-empty"
+                    hidden>
+
+                    <div class="cart-empty-icon">
+
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="56"
+                            height="56"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.4"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false">
+
+                            <path d="M3 3h2l2.4 12h12.2l2.4-8H6"/>
+
+                            <circle cx="9" cy="20" r="1"/>
+
+                            <circle cx="19" cy="20" r="1"/>
+
+                        </svg>
+
+                    </div>
+
+                    <h3>Seu carrinho está vazio.</h3>
+
+                    <p>
+
+                        Explore nosso cardápio e adicione
+                        seus produtos favoritos ao pedido.
+
+                    </p>
+
+                    <button
+                        type="button"
+                        class="button button-primary"
+                        id="cart-empty-continue">
+
+                        Explorar cardápio
+
+                    </button>
+
+                </div>
+
+
+                <!-- RESUMO DO PEDIDO -->
+
+                <div
+                    class="cart-order-host"
+                    id="cart-order-host">
+
+                    <!--
+                        O JavaScript moverá o resumo
+                        existente para este local.
+                    -->
+
+                </div>
+
+            </div>
+
+
+            <!-- RODAPÉ DO CARRINHO -->
+
+            <footer class="cart-footer">
+
+                <button
+                    type="button"
+                    class="button button-outline"
+                    id="cart-continue">
+
+                    Continuar comprando
+
+                </button>
+
+                <p class="cart-demo-notice">
+
+                    Projeto demonstrativo DevWeb.
+                    Nenhuma compra real será realizada.
+
+                </p>
+
+            </footer>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- =====================================
+         JAVASCRIPT
+    ====================================== -->
+
+    <script type="module" src="js/script.js"></script>
+
+</body>
+
+</html>

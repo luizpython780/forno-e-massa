@@ -1,5 +1,7 @@
+
 /* =========================================
-   CABEÇALHO
+   FORNO & MASSA
+   DEVWEB - CABEÇALHO E NAVEGAÇÃO
 ========================================= */
 
 .header {
@@ -22,9 +24,16 @@
     -webkit-backdrop-filter: blur(14px);
 }
 
+
+/* =========================================
+   LOGOTIPO
+========================================= */
+
 .logo {
     display: inline-flex;
     align-items: center;
+
+    flex-shrink: 0;
 
     font-size: 19px;
     font-weight: 700;
@@ -34,20 +43,29 @@
 
 .logo span {
     color: var(--orange);
+
     margin: 0 4px;
 }
+
+
+/* =========================================
+   NAVEGAÇÃO PRINCIPAL
+========================================= */
 
 .nav {
     display: flex;
     align-items: center;
+
     gap: clamp(16px, 2.4vw, 36px);
 }
 
 .nav a {
     position: relative;
+
     padding: 12px 0;
 
     color: var(--text);
+
     font-size: 14px;
     font-weight: 500;
     white-space: nowrap;
@@ -55,8 +73,12 @@
     transition: color var(--transition);
 }
 
+
+/* INDICADOR VISUAL DOS LINKS */
+
 .nav a::after {
     content: '';
+
     position: absolute;
 
     bottom: 5px;
@@ -66,22 +88,52 @@
     height: 2px;
 
     background: var(--orange);
+
+    border-radius: 2px;
+
     transition: width var(--transition);
 }
+
+
+/* INTERAÇÃO COM MOUSE E TECLADO */
 
 .nav a:hover,
 .nav a:focus-visible {
     color: var(--orange);
 }
 
-.nav a:hover::after {
+.nav a:hover::after,
+.nav a:focus-visible::after {
     width: 100%;
 }
+
+
+/* =========================================
+   IDENTIFICAÇÃO DA PÁGINA ATIVA
+========================================= */
+
+.nav a[aria-current="page"] {
+    color: var(--orange);
+
+    font-weight: 700;
+}
+
+.nav a[aria-current="page"]::after {
+    width: 100%;
+}
+
+
+/* =========================================
+   BOTÃO PRINCIPAL DO CABEÇALHO
+========================================= */
 
 .header-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+
+    flex-shrink: 0;
+
     gap: 12px;
 
     min-height: 46px;
@@ -89,6 +141,7 @@
 
     background: var(--orange);
     color: var(--white);
+
     border-radius: var(--radius-sm);
 
     font-size: 13px;
@@ -101,11 +154,23 @@
 
 .header-button:hover {
     background: var(--orange-hover);
+
     transform: translateY(-2px);
 }
 
+.header-button:active {
+    transform: translateY(0);
+}
+
+
+/* =========================================
+   BOTÃO DO MENU MOBILE
+========================================= */
+
 .menu-toggle {
     display: none;
+
+    flex-shrink: 0;
 
     width: 46px;
     height: 46px;
@@ -117,17 +182,38 @@
     border-radius: var(--radius-sm);
 
     font-size: 25px;
+
+    transition: background var(--transition),
+                color var(--transition),
+                border-color var(--transition);
 }
 
+.menu-toggle:hover {
+    background: var(--surface-alt);
+    color: var(--orange);
+
+    border-color: var(--orange);
+}
+
+.menu-toggle[aria-expanded="true"] {
+    background: var(--surface-alt);
+    color: var(--orange);
+
+    border-color: var(--orange);
+}
+
+
 /* =========================================
-   BOTÃO DO CARRINHO NO CABEÇALHO
+   BOTÃO DO CARRINHO
 ========================================= */
 
 .cart-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+
     flex-shrink: 0;
+
     gap: 9px;
 
     min-height: 46px;
@@ -151,19 +237,37 @@
 .cart-toggle:hover {
     background: var(--surface-alt);
     color: var(--orange);
+
     border-color: var(--orange);
 }
 
+.cart-toggle[hidden] {
+    display: none;
+}
+
+
+/* ÍCONE DO CARRINHO */
+
 .cart-icon {
     flex-shrink: 0;
+
     width: 23px;
     height: 23px;
+
     color: var(--orange);
 }
+
+
+/* TEXTO DO BOTÃO */
 
 .cart-toggle-label {
     font-size: 13px;
 }
+
+
+/* =========================================
+   CONTADOR DE PRODUTOS
+========================================= */
 
 .cart-badge {
     display: inline-grid;
@@ -171,6 +275,7 @@
 
     min-width: 24px;
     min-height: 24px;
+
     padding: 2px 6px;
 
     background: var(--orange);
@@ -185,3 +290,43 @@
     font-variant-numeric: tabular-nums;
 }
 
+
+/* =========================================
+   ACESSIBILIDADE - NAVEGAÇÃO PELO TECLADO
+========================================= */
+
+.header .logo:focus-visible,
+.header .nav a:focus-visible,
+.header-button:focus-visible,
+.cart-toggle:focus-visible,
+.menu-toggle:focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 4px;
+}
+
+
+/* =========================================
+   ACESSIBILIDADE - MOVIMENTO REDUZIDO
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .nav a,
+    .nav a::after,
+    .header-button,
+    .cart-toggle,
+    .menu-toggle {
+        transition: none;
+    }
+
+    .header-button:hover,
+    .header-button:active {
+        transform: none;
+    }
+
+}
+
+
+/* =========================================
+   FIM DO ARQUIVO
+========================================= */

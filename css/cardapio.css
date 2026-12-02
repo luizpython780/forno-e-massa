@@ -1,5 +1,7 @@
+
 /* =========================================
-   CARDÁPIO
+   FORNO & MASSA
+   DEVWEB - CARDÁPIO E DESTAQUES
 ========================================= */
 
 .menu {
@@ -15,6 +17,7 @@
     margin-bottom: 40px;
 }
 
+.menu h1,
 .menu h2,
 .story h2,
 .contact h2 {
@@ -27,6 +30,12 @@
     letter-spacing: -1.3px;
 }
 
+.menu h1 em {
+    color: var(--orange);
+    font-weight: inherit;
+    font-style: italic;
+}
+
 .menu-heading > p {
     max-width: 340px;
 
@@ -34,6 +43,11 @@
     font-size: 15px;
     line-height: 1.8;
 }
+
+
+/* =========================================
+   GRADE DE PRODUTOS
+========================================= */
 
 .pizza-grid {
     display: grid;
@@ -57,6 +71,11 @@
     transition: transform var(--transition),
                 box-shadow var(--transition);
 }
+
+
+/* =========================================
+   IMAGENS DOS PRODUTOS
+========================================= */
 
 .pizza-image {
     position: relative;
@@ -93,6 +112,11 @@
 
     box-shadow: var(--shadow-sm);
 }
+
+
+/* =========================================
+   INFORMAÇÕES DOS PRODUTOS
+========================================= */
 
 .pizza-info {
     display: flex;
@@ -137,6 +161,11 @@
     line-height: 1.7;
 }
 
+
+/* =========================================
+   BOTÃO ADICIONAR AO PEDIDO
+========================================= */
+
 .add-button {
     display: flex;
     align-items: center;
@@ -180,9 +209,12 @@
     background: #ded6cf;
     color: var(--text);
     border-color: #ded6cf;
+
     cursor: not-allowed;
+
     transform: none;
 }
+
 
 /* =========================================
    PESQUISA E FILTROS
@@ -190,11 +222,12 @@
 
 .menu-filters {
     display: grid;
-    gap: 20px;
+    gap: 16px;
+
     min-width: 0;
 
-    margin-bottom: 32px;
-    padding: clamp(16px, 2.5vw, 28px);
+    margin-bottom: 28px;
+    padding: clamp(16px, 2vw, 24px);
 
     background: var(--surface);
     border: 1px solid var(--line);
@@ -206,17 +239,20 @@
 .menu-search {
     display: grid;
     gap: 8px;
+
     min-width: 0;
 }
 
 .search-label {
     color: var(--dark);
+
     font-size: 14px;
     font-weight: 700;
 }
 
 .search-field {
     position: relative;
+
     min-width: 0;
 }
 
@@ -225,9 +261,9 @@
 
     width: 100%;
     min-width: 0;
-    min-height: 52px;
+    min-height: 48px;
 
-    padding: 12px 16px 12px 48px;
+    padding: 10px 16px 10px 48px;
 
     background: var(--white);
     color: var(--dark);
@@ -249,10 +285,15 @@
 
 .search-input:focus {
     border-color: var(--orange);
-    box-shadow: 0 0 0 3px rgba(164, 63, 40, 0.12);
+
+    box-shadow:
+        0 0 0 3px rgba(164, 63, 40, 0.12);
 }
 
-/* ÍCONE DE PESQUISA */
+
+/* =========================================
+   ÍCONE DE PESQUISA
+========================================= */
 
 .search-icon {
     position: absolute;
@@ -269,11 +310,13 @@
     color: var(--orange);
 
     transform: translateY(-60%);
+
     pointer-events: none;
 }
 
 .search-icon::after {
     content: '';
+
     position: absolute;
     right: -6px;
     bottom: -3px;
@@ -287,20 +330,24 @@
     transform: rotate(45deg);
 }
 
-/* CATEGORIAS */
+
+/* =========================================
+   CATEGORIAS
+========================================= */
 
 .category-filters {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
 
     min-width: 0;
 }
 
 .category-button.button {
     min-height: 44px;
-    padding: 10px 19px;
+
+    padding: 8px 17px;
 
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -328,7 +375,10 @@
     border-color: var(--orange-hover);
 }
 
-/* CONTADOR DE RESULTADOS */
+
+/* =========================================
+   CONTADOR DE RESULTADOS
+========================================= */
 
 .menu-filter-footer {
     display: flex;
@@ -337,24 +387,30 @@
     flex-wrap: wrap;
     gap: 8px 16px;
 
-    min-height: 57px;
-    padding-top: 12px;
+    min-height: 44px;
+
+    padding-top: 10px;
 
     border-top: 1px solid var(--line);
 }
 
 .product-results {
     color: var(--text);
+
     font-size: 14px;
     font-weight: 600;
 
     font-variant-numeric: tabular-nums;
 }
 
-/* LIMPAR FILTROS */
+
+/* =========================================
+   LIMPAR FILTROS
+========================================= */
 
 .clear-filters-button.button {
     min-height: 44px;
+
     padding: 8px 12px;
     gap: 8px;
 
@@ -377,7 +433,10 @@
     line-height: 1;
 }
 
-/* NENHUM PRODUTO ENCONTRADO */
+
+/* =========================================
+   NENHUM PRODUTO ENCONTRADO
+========================================= */
 
 .menu-empty {
     display: grid;
@@ -404,6 +463,7 @@
     max-width: 460px;
 
     color: var(--text);
+
     font-size: 15px;
     line-height: 1.7;
 }
@@ -412,3 +472,320 @@
     margin-top: 6px;
 }
 
+
+/* =========================================
+   PÁGINA INICIAL - PIZZAS EM DESTAQUE
+========================================= */
+
+#destaques {
+    padding-top: clamp(48px, 5vw, 76px);
+    padding-bottom: clamp(48px, 5vw, 76px);
+}
+
+#destaques .menu-heading {
+    margin-bottom: 32px;
+}
+
+
+/* GRADE EXCLUSIVA DOS DESTAQUES */
+
+#destaques #featured-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 24px;
+
+    width: 100%;
+    max-width: 1080px;
+
+    margin-inline: auto;
+}
+
+
+/* IMAGENS DOS DESTAQUES */
+
+#featured-grid .pizza-image {
+    aspect-ratio: 4 / 3;
+}
+
+
+/* INFORMAÇÕES MAIS COMPACTAS */
+
+#featured-grid .pizza-info {
+    padding: 20px;
+}
+
+#featured-grid .pizza-title h3 {
+    font-size: 23px;
+}
+
+#featured-grid .pizza-info > p {
+    flex-grow: 0;
+
+    margin: 10px 0 0;
+
+    line-height: 1.65;
+}
+
+
+/* TEXTO ABAIXO DOS DESTAQUES */
+
+#destaques > .order-intro {
+    max-width: 620px;
+
+    margin: 28px auto 0;
+
+    text-align: center;
+
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* CENTRALIZAR BOTÃO DO CARDÁPIO */
+
+#destaques > .button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: fit-content;
+    max-width: 100%;
+
+    margin: 16px auto 0;
+
+    text-align: center;
+}
+
+
+/* =========================================
+   PÁGINA EXCLUSIVA DO CARDÁPIO
+========================================= */
+
+#cardapio {
+    padding-top: clamp(36px, 4vw, 60px);
+    padding-bottom: clamp(48px, 6vw, 90px);
+}
+
+#cardapio .menu-heading {
+    margin-bottom: 28px;
+}
+
+
+/* PESQUISA MAIS COMPACTA */
+
+#cardapio .menu-filters {
+    gap: 14px;
+
+    margin-bottom: 24px;
+
+    padding: clamp(16px, 2vw, 22px);
+}
+
+#cardapio .menu-search {
+    gap: 6px;
+}
+
+
+/* GRADE EXCLUSIVA DO CARDÁPIO */
+
+#cardapio #product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 22px;
+}
+
+
+/* CARDS MAIS COMPACTOS */
+
+#product-grid .pizza-info {
+    padding: 18px;
+}
+
+#product-grid .pizza-title {
+    gap: 6px;
+}
+
+#product-grid .pizza-title h3 {
+    font-size: 22px;
+}
+
+#product-grid .pizza-title > span {
+    font-size: 16px;
+}
+
+#product-grid .pizza-info > p {
+    margin: 10px 0 16px;
+
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+
+/* NUMERAÇÃO DOS PRODUTOS */
+
+#product-grid .pizza-number {
+    top: 12px;
+    left: 12px;
+
+    padding: 6px 10px;
+}
+
+
+/* BOTÕES DO CARDÁPIO */
+
+#product-grid .add-button {
+    min-height: 46px;
+
+    padding: 10px 12px;
+}
+
+
+/* =========================================
+   RESPONSIVIDADE ESPECÍFICA
+========================================= */
+
+
+/* DESKTOP - QUATRO PRODUTOS POR LINHA */
+
+@media (min-width: 1200px) {
+
+    #cardapio #product-grid {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr));
+
+        gap: 20px;
+    }
+
+    #product-grid .pizza-title h3 {
+        font-size: 21px;
+    }
+
+}
+
+
+/* TABLETS - DOIS PRODUTOS POR LINHA */
+
+@media (max-width: 950px) {
+
+    #cardapio #product-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 18px;
+    }
+
+    #destaques #featured-grid {
+        gap: 18px;
+    }
+
+    #featured-grid .pizza-info {
+        padding: 18px;
+    }
+
+    #featured-grid .pizza-title h3 {
+        font-size: 21px;
+    }
+
+}
+
+
+/* TABLETS MENORES */
+
+@media (min-width: 561px) and (max-width: 760px) {
+
+    #destaques #featured-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    /* Centralizar o terceiro destaque */
+
+    #featured-grid > .pizza-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+
+        width: calc((100% - 18px) / 2);
+
+        justify-self: center;
+    }
+
+}
+
+
+/* CELULARES */
+
+@media (max-width: 560px) {
+
+    #cardapio {
+        padding-top: 32px;
+        padding-bottom: 48px;
+    }
+
+    #destaques {
+        padding-top: 48px;
+        padding-bottom: 48px;
+    }
+
+    #cardapio .menu-heading,
+    #destaques .menu-heading {
+        margin-bottom: 24px;
+    }
+
+    #cardapio #product-grid,
+    #destaques #featured-grid {
+        grid-template-columns:
+            minmax(0, 1fr);
+
+        gap: 18px;
+    }
+
+    #cardapio .menu-filters {
+        gap: 12px;
+
+        padding: 16px;
+
+        margin-bottom: 20px;
+    }
+
+    #cardapio .category-filters {
+        gap: 8px;
+    }
+
+    #cardapio .category-button.button {
+        min-height: 44px;
+
+        padding: 8px 14px;
+
+        font-size: 13px;
+    }
+
+    #product-grid .pizza-info,
+    #featured-grid .pizza-info {
+        padding: 18px;
+    }
+
+    #product-grid .pizza-title h3,
+    #featured-grid .pizza-title h3 {
+        font-size: 22px;
+    }
+
+    #product-grid .add-button {
+        min-height: 48px;
+    }
+
+    #destaques > .order-intro {
+        margin-top: 24px;
+    }
+
+    #destaques > .button {
+        width: 100%;
+        max-width: 360px;
+
+        margin-top: 14px;
+    }
+
+}
+
+
+/* =========================================
+   FIM DO ARQUIVO
+========================================= */

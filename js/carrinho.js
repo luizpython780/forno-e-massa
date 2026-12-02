@@ -1,8 +1,22 @@
-/* DEVWEB - Carrinho de pedidos */
 
-import { formatarMoeda, focarSemRolar } from "./utils.js";
-import { definirMenu } from "./navegacao.js";
-import { criarArmazenamento } from "./armazenamento.js";
+/* =========================================
+   FORNO & MASSA
+   DEVWEB - CARRINHO DE PEDIDOS
+========================================= */
+
+import {
+    formatarMoeda,
+    focarSemRolar
+} from "./utils.js";
+
+import {
+    definirMenu
+} from "./navegacao.js";
+
+import {
+    criarArmazenamento
+} from "./armazenamento.js";
+
 
 /* =========================================
    CONFIGURAÇÕES
@@ -20,27 +34,19 @@ const armazenamento = criarArmazenamento(CONFIG);
    ELEMENTOS DO DOM
 ========================================= */
 
-// RESUMO DO PEDIDO
-
 const resumo = document.getElementById("order-summary");
 const contador = document.getElementById("order-count");
 const total = document.getElementById("order-total");
 const finalizar = document.getElementById("finish-order");
 const listaItens = document.getElementById("order-items");
-
 const avisoCheckout = document.getElementById("checkout-notice");
-
-
-// CARRINHO LATERAL
 
 const cartDialog = document.getElementById("cart-dialog");
 const cartToggle = document.getElementById("cart-toggle");
 const cartBadge = document.getElementById("cart-badge");
 const cartClose = document.getElementById("cart-close");
-
 const cartContent = document.getElementById("cart-content");
 const cartEmpty = document.getElementById("cart-empty");
-
 const cartContinue = document.getElementById("cart-continue");
 
 const cartEmptyContinue = document.getElementById(
@@ -62,10 +68,19 @@ const introducaoPedido = document.getElementById("pedido");
    ESTADO DA APLICAÇÃO
 ========================================= */
 
+// Dados dos produtos, independentes do HTML.
+
 const catalogo = new Map();
+
+// Botões encontrados na página atual.
+
+const botoesProdutos = new Map();
+
+// Produtos selecionados pelo cliente.
 
 const carrinho = [];
 
+let inicializado = false;
 
 let catalogoCompletoCarregado = false;
 
@@ -84,31 +99,270 @@ let posicaoAnteriorDaPagina = {
 ========================================= */
 
 function calcularQuantidadeTotal() {
+
     return carrinho.reduce(
-        (soma, produto) => soma + produto.quantidade,
+        (soma, item) => soma + item.quantidade,
         0
     );
 }
 
 function calcularValorTotal() {
+
     return carrinho.reduce((soma, item) => {
+
         const produto = catalogo.get(item.id);
 
         if (!produto) {
             return soma;
         }
 
-        return soma + produto.precoCentavos * item.quantidade;
+        return soma +
+            produto.precoCentavos * item.quantidade;
+
     }, 0);
 }
 
-export function carrinhoEstaAberto() {
+function precoValido(precoCentavos) {
+
     return (
-        carrinhoLateralDisponivel &&
-        cartDialog.open
+        Number.isSafeInteger(precoCentavos) &&
+        precoCentavos > 0
     );
 }
 
+export function carrinhoEstaAberto() {
+
+    return Boolean(
+        carrinhoLateralDisponivel &&
+        cartDialog?.open
+    );
+}
+
+
+/* =========================================
+   CARREGAR CATÁLOGO OFICIAL
+========================================= */
+
+async function carregarCatalogoOficial() {
+
+    catalogo.clear();
+
+    try {
+
+        const {
+            listarProdutosDisponiveis
+        } = await import("./catalogo.js");
+
+        const produtos = listarProdutosDisponiveis();
+
+        if (
+            !Array.isArray(produtos) ||
+            produtos.length === 0
+        ) {
+
+            throw new Error(
+                "Catálogo vazio ou inválido."
+            );
+        }
+
+        const registros = new Map();
+
+        for (const produto of produtos) {
+
+            if (!produto || typeof produto !== "object") {
+
+                throw new Error(
+                    "Produto inválido no catálogo."
+                );
+            }
+
+            const id = produto.id;
+
+            const nome = produto.nome;
+
+            let precoCentavos;
+
+            // Pizzas continuam utilizando o tamanho M
+            // até a integração da personalização.
+
+            if (produto.tipo === "pizza") {
+
+                precoCentavos = produto.precos?.M;
+
+            } else if (produto.tipo === "bebida") {
+
+                precoCentavos = produto.precos?.UN;
+            }
+
+            if (
+                typeof id !== "string" ||
+                !id.trim() ||
+                typeof nome !== "string" ||
+                !nome.trim() ||
+                !precoValido(precoCentavos) ||
+                registros.has(id)
+            ) {
+
+                throw new Error(
+                    `Dados inválidos para o produto ${id}.`
+                );
+            }
+
+            registros.set(
+                id,
+                Object.freeze({
+                    id,
+                    nome,
+                    precoCentavos
+                })
+            );
+        }
+
+        // Somente utilizar o catálogo após validar
+        // todos os produtos disponíveis.
+
+        registros.forEach((produto, id) => {
+
+            catalogo.set(id, produto);
+        });
+
+        console.info(
+            `[Forno & Massa] Carrinho reconhece ` +
+            `${catalogo.size} produtos do catálogo oficial.`
+        );
+
+        return true;
+
+    } catch (erro) {
+
+        catalogo.clear();
+
+        console.warn(
+            "[Forno & Massa] Catálogo oficial indisponível. " +
+            "Modo de contingência ativado.",
+            erro
+        );
+
+        return false;
+    }
+}
+
+
+/* =========================================
+   REGISTRAR PRODUTO DE CONTINGÊNCIA
+
+   Utilizado somente quando o catálogo
+   oficial não puder ser carregado.
+========================================= */
+
+function registrarProdutoAlternativo(id, botao) {
+
+    const nome = botao.dataset.name?.trim();
+
+    const preco = Number(botao.dataset.price);
+
+    const precoCentavos = Math.round(preco * 100);
+
+    if (
+        !id ||
+        !nome ||
+        !Number.isFinite(preco) ||
+        !precoValido(precoCentavos)
+    ) {
+
+        return false;
+    }
+
+    const existente = catalogo.get(id);
+
+    if (existente) {
+
+        return (
+            existente.nome === nome &&
+            existente.precoCentavos === precoCentavos
+        );
+    }
+
+    catalogo.set(
+        id,
+        Object.freeze({
+            id,
+            nome,
+            precoCentavos
+        })
+    );
+
+    return true;
+}
+
+
+/* =========================================
+   REGISTRAR BOTÕES DA PÁGINA
+
+   Um produto pode existir no catálogo
+   mesmo sem possuir um botão no HTML.
+========================================= */
+
+function registrarBotoesProdutos() {
+
+    botoesProdutos.clear();
+
+    const botoes = document.querySelectorAll(
+        ".pizza-card[data-product-id] .add-button"
+    );
+
+    botoes.forEach(botao => {
+
+        const card = botao.closest(
+            ".pizza-card[data-product-id]"
+        );
+
+        const id = card?.dataset.productId?.trim();
+
+        if (!id) {
+
+            botao.disabled = true;
+
+            return;
+        }
+
+        if (!catalogoCompletoCarregado) {
+
+            const registrado =
+                registrarProdutoAlternativo(id, botao);
+
+            if (!registrado) {
+
+                botao.disabled = true;
+
+                return;
+            }
+        }
+
+        if (!catalogo.has(id)) {
+
+            botao.disabled = true;
+
+            console.warn(
+                `[Forno & Massa] Produto não encontrado: ${id}`
+            );
+
+            return;
+        }
+
+        if (!botoesProdutos.has(id)) {
+
+            botoesProdutos.set(id, []);
+        }
+
+        botoesProdutos.get(id).push(botao);
+
+        botao.addEventListener("click", () => {
+
+            adicionarProduto(id, botao);
+        });
+    });
+}
 
 
 /* =========================================
@@ -116,46 +370,37 @@ export function carrinhoEstaAberto() {
 ========================================= */
 
 function abrirCarrinho(elementoOrigem = null) {
+
     if (
         !carrinhoLateralDisponivel ||
         cartDialog.open
     ) {
+
         return;
     }
 
+    // Impedir dois diálogos abertos simultaneamente.
 
-    // GUARDAR A POSIÇÃO ATUAL DA PÁGINA
+    if (document.querySelector("dialog[open]")) {
+
+        return;
+    }
 
     posicaoAnteriorDaPagina = {
         x: window.scrollX,
         y: window.scrollY
     };
 
-
-    // GUARDAR O ELEMENTO QUE ABRIU O CARRINHO
-
     elementoAnteriorAoCarrinho =
         elementoOrigem instanceof HTMLElement
             ? elementoOrigem
             : document.activeElement;
 
-
-    // FECHAR O MENU MOBILE
-
     definirMenu(false);
-
-
-    // ABRIR O DIÁLOGO NATIVO
 
     cartDialog.showModal();
 
-
-    // INICIAR A ROLAGEM INTERNA NO TOPO
-
     cartContent.scrollTop = 0;
-
-
-    // MANTER O FOCO DENTRO DO PAINEL
 
     focarSemRolar(cartClose);
 }
@@ -166,16 +411,16 @@ function abrirCarrinho(elementoOrigem = null) {
 ========================================= */
 
 function fecharCarrinho() {
-    if (!carrinhoEstaAberto()) {
-        return;
-    }
 
-    cartDialog.close();
+    if (carrinhoEstaAberto()) {
+
+        cartDialog.close();
+    }
 }
 
 
 /* =========================================
-   RESTAURAR POSIÇÃO APÓS FECHAMENTO
+   RESTAURAR POSIÇÃO DA PÁGINA
 ========================================= */
 
 function restaurarPosicaoDaPagina() {
@@ -184,23 +429,24 @@ function restaurarPosicaoDaPagina() {
         return;
     }
 
-    const elementoOriginal = elementoAnteriorAoCarrinho;
+    const elementoOriginal =
+        elementoAnteriorAoCarrinho;
 
     elementoAnteriorAoCarrinho = null;
 
+    if (document.querySelector("dialog[open]")) {
 
-    // RESTAURAR FOCO SEM DESLOCAR A PÁGINA
+        return;
+    }
 
     const focoRestaurado = focarSemRolar(
         elementoOriginal
     );
 
     if (!focoRestaurado) {
+
         focarSemRolar(cartToggle);
     }
-
-
-    // RESTAURAR A POSIÇÃO EXATA DA PÁGINA
 
     window.scrollTo({
         left: posicaoAnteriorDaPagina.x,
@@ -215,9 +461,6 @@ function restaurarPosicaoDaPagina() {
 ========================================= */
 
 function configurarCarrinhoLateral() {
-
-    // PRESERVAR O CARRINHO ORIGINAL CASO O
-    // NAVEGADOR NÃO SUPORTE DIÁLOGOS NATIVOS.
 
     if (
         !cartDialog ||
@@ -241,8 +484,7 @@ function configurarCarrinhoLateral() {
         return;
     }
 
-
-    // MOVER O RESUMO EXISTENTE PARA O PAINEL
+    // Mover o resumo existente para o painel.
 
     cartOrderHost.appendChild(resumo);
 
@@ -250,29 +492,23 @@ function configurarCarrinhoLateral() {
 
     carrinhoLateralDisponivel = true;
 
-
-    // EXIBIR O BOTÃO DO CABEÇALHO
-
     cartToggle.hidden = false;
 
-
-    // ATUALIZAR A ORIENTAÇÃO ABAIXO DO CARDÁPIO
-
     if (introducaoPedido) {
+
         introducaoPedido.textContent =
             "Adicione seus produtos favoritos e " +
             "acompanhe seu pedido pelo carrinho.";
     }
 
-
-    // ABERTURA PELO CABEÇALHO
+    // Abertura pelo cabeçalho.
 
     cartToggle.addEventListener("click", () => {
+
         abrirCarrinho(cartToggle);
     });
 
-
-    // ABERTURA PELOS LINKS DE NAVEGAÇÃO
+    // Abertura pelos links de navegação.
 
     document.querySelectorAll("[data-cart-open]")
         .forEach(link => {
@@ -285,32 +521,24 @@ function configurarCarrinhoLateral() {
             });
         });
 
-
-    // FECHAR PELO BOTÃO X
+    // Controles de fechamento.
 
     cartClose.addEventListener(
         "click",
         fecharCarrinho
     );
 
-
-    // CONTINUAR COMPRANDO
-
     cartContinue.addEventListener(
         "click",
         fecharCarrinho
     );
 
+    cartEmptyContinue.addEventListener(
+        "click",
+        fecharCarrinho
+    );
 
-    // BOTÃO DO CARRINHO VAZIO
-
-    cartEmptyContinue.addEventListener("click", () => {
-
-        fecharCarrinho();
-    });
-
-
-    // FECHAR PELA TECLA ESCAPE
+    // Fechar pela tecla Escape.
 
     cartDialog.addEventListener("cancel", evento => {
 
@@ -319,14 +547,14 @@ function configurarCarrinhoLateral() {
         fecharCarrinho();
     });
 
-
-    // FECHAR AO CLICAR NO FUNDO ESCURECIDO
+    // Fechar ao clicar no fundo.
 
     let pressionouFundo = false;
 
     function eventoForaDoPainel(evento) {
 
-        const limites = cartDialog.getBoundingClientRect();
+        const limites =
+            cartDialog.getBoundingClientRect();
 
         return (
             evento.target === cartDialog &&
@@ -339,15 +567,22 @@ function configurarCarrinhoLateral() {
         );
     }
 
-    cartDialog.addEventListener("pointerdown", evento => {
+    cartDialog.addEventListener(
+        "pointerdown",
+        evento => {
 
-        pressionouFundo = eventoForaDoPainel(evento);
-    });
+            pressionouFundo =
+                eventoForaDoPainel(evento);
+        }
+    );
 
-    cartDialog.addEventListener("pointercancel", () => {
+    cartDialog.addEventListener(
+        "pointercancel",
+        () => {
 
-        pressionouFundo = false;
-    });
+            pressionouFundo = false;
+        }
+    );
 
     cartDialog.addEventListener("click", evento => {
 
@@ -358,12 +593,10 @@ function configurarCarrinhoLateral() {
         pressionouFundo = false;
 
         if (deveFechar) {
+
             fecharCarrinho();
         }
     });
-
-
-    // RESTAURAR A POSIÇÃO SEMPRE QUE FECHAR
 
     cartDialog.addEventListener("close", () => {
 
@@ -375,12 +608,13 @@ function configurarCarrinhoLateral() {
 
 
 /* =========================================
-   ATUALIZAR CONTADOR DO CABEÇALHO
+   CONTADOR DO CABEÇALHO
 ========================================= */
 
 function atualizarContadorCabecalho() {
 
     if (!carrinhoLateralDisponivel) {
+
         return;
     }
 
@@ -399,71 +633,16 @@ function atualizarContadorCabecalho() {
 
 
 /* =========================================
-   INICIALIZAR CATÁLOGO
-========================================= */
-
-function inicializarCatalogo() {
-
-    const botoesAdicionar = document.querySelectorAll(
-        "#product-grid .add-button"
-    );
-
-    catalogo.clear();
-
-    botoesAdicionar.forEach(botao => {
-        const card = botao.closest(".pizza-card");
-
-        if (!card) {
-            botao.disabled = true;
-            return;
-        }
-
-        const id = card.dataset.productId?.trim();
-
-        const nome = botao.dataset.name?.trim();
-
-        const preco = Number(botao.dataset.price);
-
-        const precoCentavos = Math.round(preco * 100);
-
-        if (
-            !id ||
-            !nome ||
-            !Number.isFinite(preco) ||
-            !Number.isSafeInteger(precoCentavos) ||
-            precoCentavos <= 0 ||
-            catalogo.has(id)
-        ) {
-
-            console.warn("Produto inválido no catálogo.");
-
-            botao.disabled = true;
-
-            return;
-        }
-
-        catalogo.set(id, Object.freeze({
-            id,
-            nome,
-            precoCentavos,
-            botao
-        }));
-
-        botao.addEventListener("click", () => {
-
-            adicionarProduto(id, botao);
-        });
-    });
-}
-
-
-/* =========================================
    ADICIONAR PRODUTO
 ========================================= */
 
-function adicionarProduto(id, elementoOrigem = null) {
+function adicionarProduto(
+    id,
+    elementoOrigem = null
+) {
 
     if (!catalogo.has(id)) {
+
         return;
     }
 
@@ -477,6 +656,7 @@ function adicionarProduto(id, elementoOrigem = null) {
             produtoExistente.quantidade >=
             CONFIG.quantidadeMaxima
         ) {
+
             return;
         }
 
@@ -490,13 +670,7 @@ function adicionarProduto(id, elementoOrigem = null) {
         });
     }
 
-
-    // ATUALIZAR E SALVAR O PEDIDO
-
     atualizarCarrinho();
-
-
-    // ABRIR AUTOMATICAMENTE O CARRINHO
 
     abrirCarrinho(elementoOrigem);
 }
@@ -517,8 +691,10 @@ function aumentarQuantidade(id) {
     }
 
     if (
-        produto.quantidade >= CONFIG.quantidadeMaxima
+        produto.quantidade >=
+        CONFIG.quantidadeMaxima
     ) {
+
         return;
     }
 
@@ -539,6 +715,7 @@ function diminuirQuantidade(id) {
     );
 
     if (indice === -1) {
+
         return;
     }
 
@@ -564,6 +741,7 @@ function removerProduto(id) {
     );
 
     if (indice === -1) {
+
         return;
     }
 
@@ -577,100 +755,113 @@ function removerProduto(id) {
    EVENTOS DO CARRINHO
 ========================================= */
 
-listaItens.addEventListener("click", evento => {
+function configurarEventosCarrinho() {
 
-    if (!(evento.target instanceof Element)) {
-        return;
-    }
+    listaItens.addEventListener("click", evento => {
 
-    const botao = evento.target.closest(
-        "button[data-action][data-product-id]"
-    );
+        if (!(evento.target instanceof Element)) {
 
-    if (
-        !botao ||
-        !listaItens.contains(botao) ||
-        botao.disabled
-    ) {
-        return;
-    }
-
-    const id = botao.dataset.productId;
-
-    const acao = botao.dataset.action;
-
-    if (!catalogo.has(id)) {
-        return;
-    }
-
-
-    // GUARDAR O FOCO E A ROLAGEM INTERNA
-
-    const elementoAtivo = document.activeElement;
-
-    const tinhaFoco =
-        elementoAtivo === botao ||
-        listaItens.contains(elementoAtivo);
-
-    const indiceOriginal = carrinho.findIndex(
-        item => item.id === id
-    );
-
-    const posicaoInterna = carrinhoEstaAberto()
-        ? cartContent.scrollTop
-        : 0;
-
-
-    // EXECUTAR A AÇÃO SOLICITADA
-
-    switch (acao) {
-
-        case "increase":
-            aumentarQuantidade(id);
-            break;
-
-        case "decrease":
-            diminuirQuantidade(id);
-            break;
-
-        case "remove":
-            removerProduto(id);
-            break;
-
-        default:
             return;
-    }
+        }
 
-
-    // RESTAURAR FOCO DENTRO DO CARRINHO
-
-    if (tinhaFoco) {
-
-        restaurarFoco(
-            id,
-            acao,
-            indiceOriginal
+        const botao = evento.target.closest(
+            "button[data-action][data-product-id]"
         );
-    }
 
+        if (
+            !botao ||
+            !listaItens.contains(botao) ||
+            botao.disabled
+        ) {
 
-    // PRESERVAR A ROLAGEM INTERNA
+            return;
+        }
 
-    if (carrinhoEstaAberto()) {
+        const id = botao.dataset.productId;
 
-        cartContent.scrollTop =
-            carrinho.length > 0
-                ? posicaoInterna
-                : 0;
-    }
-});
+        const acao = botao.dataset.action;
+
+        if (!catalogo.has(id)) {
+
+            return;
+        }
+
+        // Guardar foco e rolagem.
+
+        const elementoAtivo = document.activeElement;
+
+        const tinhaFoco =
+            elementoAtivo === botao ||
+            listaItens.contains(elementoAtivo);
+
+        const indiceOriginal = carrinho.findIndex(
+            item => item.id === id
+        );
+
+        const posicaoInterna = carrinhoEstaAberto()
+            ? cartContent.scrollTop
+            : 0;
+
+        // Executar ação.
+
+        switch (acao) {
+
+            case "increase":
+
+                aumentarQuantidade(id);
+
+                break;
+
+            case "decrease":
+
+                diminuirQuantidade(id);
+
+                break;
+
+            case "remove":
+
+                removerProduto(id);
+
+                break;
+
+            default:
+
+                return;
+        }
+
+        // Restaurar foco.
+
+        if (tinhaFoco) {
+
+            restaurarFoco(
+                id,
+                acao,
+                indiceOriginal
+            );
+        }
+
+        // Restaurar rolagem interna.
+
+        if (carrinhoEstaAberto()) {
+
+            cartContent.scrollTop =
+                carrinho.length > 0
+                    ? posicaoInterna
+                    : 0;
+        }
+    });
+}
 
 
 /* =========================================
    RESTAURAR FOCO DOS CONTROLES
 ========================================= */
 
-function restaurarFoco(id, acao, indiceOriginal) {
+function restaurarFoco(
+    id,
+    acao,
+    indiceOriginal
+) {
 
     const controles = Array.from(
         listaItens.querySelectorAll(
@@ -678,8 +869,7 @@ function restaurarFoco(id, acao, indiceOriginal) {
         )
     ).filter(botao => !botao.disabled);
 
-
-    // PROCURAR O MESMO PRODUTO
+    // Procurar controles do mesmo produto.
 
     const mesmoProduto = controles.filter(
         botao => botao.dataset.productId === id
@@ -690,18 +880,16 @@ function restaurarFoco(id, acao, indiceOriginal) {
     );
 
     if (focarSemRolar(controleOriginal)) {
+
         return;
     }
-
-
-    // PROCURAR OUTRO CONTROLE DO MESMO PRODUTO
 
     if (focarSemRolar(mesmoProduto[0])) {
+
         return;
     }
 
-
-    // PROCURAR O PRÓXIMO PRODUTO OU O ANTERIOR
+    // Procurar o próximo produto ou o anterior.
 
     if (carrinho.length > 0) {
 
@@ -713,7 +901,8 @@ function restaurarFoco(id, acao, indiceOriginal) {
             )
         );
 
-        const produtoDestino = carrinho[indiceDestino];
+        const produtoDestino =
+            carrinho[indiceDestino];
 
         const proximoControle = controles.find(
             botao =>
@@ -727,24 +916,26 @@ function restaurarFoco(id, acao, indiceOriginal) {
         );
 
         if (focarSemRolar(proximoControle)) {
+
             return;
         }
 
         if (focarSemRolar(controleAlternativo)) {
+
             return;
         }
     }
 
-
-    // CARRINHO VAZIO OU AUSÊNCIA DE CONTROLES
+    // Carrinho vazio ou ausência de controles.
 
     if (carrinhoEstaAberto()) {
 
-        if (carrinho.length === 0) {
+        if (
+            carrinho.length === 0 &&
+            focarSemRolar(cartEmptyContinue)
+        ) {
 
-            if (focarSemRolar(cartEmptyContinue)) {
-                return;
-            }
+            return;
         }
 
         focarSemRolar(cartClose);
@@ -752,12 +943,19 @@ function restaurarFoco(id, acao, indiceOriginal) {
         return;
     }
 
+    // Procurar algum botão do produto na página.
 
-    // COMPATIBILIDADE COM O CARRINHO CONVENCIONAL
+    const botoes = botoesProdutos.get(id) || [];
 
-    focarSemRolar(
-        catalogo.get(id)?.botao
-    );
+    for (const botao of botoes) {
+
+        if (focarSemRolar(botao)) {
+
+            return;
+        }
+    }
+
+    focarSemRolar(cartToggle);
 }
 
 
@@ -800,6 +998,7 @@ function criarItemCarrinho(item) {
     const produto = catalogo.get(item.id);
 
     if (!produto) {
+
         return null;
     }
 
@@ -811,23 +1010,20 @@ function criarItemCarrinho(item) {
 
     informacoes.className = "order-item-info";
 
-
-    // NOME DO PRODUTO
+    // Nome do produto.
 
     const nome = document.createElement("strong");
 
     nome.textContent = produto.nome;
 
-
-    // PREÇO UNITÁRIO
+    // Preço unitário.
 
     const preco = document.createElement("span");
 
     preco.textContent =
         `${formatarMoeda(produto.precoCentavos)} cada`;
 
-
-    // CONTROLES DE QUANTIDADE
+    // Controles de quantidade.
 
     const controles = document.createElement("div");
 
@@ -869,8 +1065,7 @@ function criarItemCarrinho(item) {
         aumentar
     );
 
-
-    // SUBTOTAL
+    // Subtotal.
 
     const subtotal = document.createElement("span");
 
@@ -878,8 +1073,7 @@ function criarItemCarrinho(item) {
         produto.precoCentavos * item.quantidade
     );
 
-
-    // REMOVER PRODUTO
+    // Botão de remoção.
 
     const remover = criarBotaoCarrinho(
         "remove-button",
@@ -889,8 +1083,7 @@ function criarItemCarrinho(item) {
         `Remover ${produto.nome} do pedido`
     );
 
-
-    // MONTAR ITEM
+    // Montar item.
 
     informacoes.append(
         nome,
@@ -909,19 +1102,59 @@ function criarItemCarrinho(item) {
 
 
 /* =========================================
+   ATUALIZAR BOTÕES DOS PRODUTOS
+========================================= */
+
+function atualizarBotoesProdutos() {
+
+    botoesProdutos.forEach((botoes, id) => {
+
+        const produto = catalogo.get(id);
+
+        if (!produto) {
+
+            return;
+        }
+
+        const item = carrinho.find(
+            registro => registro.id === id
+        );
+
+        const limiteAtingido =
+            (item?.quantidade || 0) >=
+            CONFIG.quantidadeMaxima;
+
+        botoes.forEach(botao => {
+
+            botao.disabled = limiteAtingido;
+
+            botao.setAttribute(
+                "aria-label",
+                limiteAtingido
+                    ? `Limite atingido para ${produto.nome}`
+                    : `Adicionar ${produto.nome} ao pedido`
+            );
+        });
+    });
+}
+
+
+/* =========================================
    ATUALIZAR INTERFACE DO CARRINHO
 ========================================= */
 
 function atualizarCarrinho(salvar = true) {
 
-    const quantidadeTotal = calcularQuantidadeTotal();
+    const quantidadeTotal =
+        calcularQuantidadeTotal();
 
-    const valorTotal = calcularValorTotal();
+    const valorTotal =
+        calcularValorTotal();
 
-    const carrinhoVazio = carrinho.length === 0;
+    const carrinhoVazio =
+        carrinho.length === 0;
 
-
-    // CONTADOR E TOTAL
+    // Contador e valor total.
 
     contador.textContent =
         `${quantidadeTotal} ${
@@ -931,24 +1164,24 @@ function atualizarCarrinho(salvar = true) {
     total.textContent =
         `Total: ${formatarMoeda(valorTotal)}`;
 
+    // Renderizar produtos.
 
-    // RENDERIZAR PRODUTOS
-
-    const fragmento = document.createDocumentFragment();
+    const fragmento =
+        document.createDocumentFragment();
 
     carrinho.forEach(item => {
 
         const elemento = criarItemCarrinho(item);
 
         if (elemento) {
+
             fragmento.appendChild(elemento);
         }
     });
 
     listaItens.replaceChildren(fragmento);
 
-
-    // VISIBILIDADE DO RESUMO
+    // Visibilidade do resumo.
 
     resumo.hidden = carrinhoVazio;
 
@@ -956,8 +1189,7 @@ function atualizarCarrinho(salvar = true) {
 
     finalizar.textContent = "Simular finalização ↗";
 
-
-    // ESTADO DO CARRINHO LATERAL
+    // Estado do carrinho lateral.
 
     if (carrinhoLateralDisponivel) {
 
@@ -968,36 +1200,11 @@ function atualizarCarrinho(salvar = true) {
         cartContinue.hidden = carrinhoVazio;
     }
 
-
-    // ATUALIZAR CONTADOR DO CABEÇALHO
-
     atualizarContadorCabecalho();
 
+    atualizarBotoesProdutos();
 
-    // CONTROLE DOS LIMITES
-
-    catalogo.forEach(produto => {
-
-        const item = carrinho.find(
-            registro => registro.id === produto.id
-        );
-
-        const limiteAtingido =
-            (item?.quantidade || 0) >=
-            CONFIG.quantidadeMaxima;
-
-        produto.botao.disabled = limiteAtingido;
-
-        produto.botao.setAttribute(
-            "aria-label",
-            limiteAtingido
-                ? `Limite atingido para ${produto.nome}`
-                : `Adicionar ${produto.nome} ao pedido`
-        );
-    });
-
-
-    // AVISO DEMONSTRATIVO
+    // Aviso demonstrativo.
 
     if (avisoCheckout) {
 
@@ -1016,13 +1223,136 @@ function atualizarCarrinho(salvar = true) {
         }
     }
 
-
-    // SALVAR ALTERAÇÕES
+    // Salvar somente quando o catálogo estiver completo.
 
     if (salvar) {
 
-        armazenamento.salvarCarrinho(carrinho, catalogoCompletoCarregado);
+        armazenamento.salvarCarrinho(
+            carrinho,
+            catalogoCompletoCarregado
+        );
     }
+}
+
+
+/* =========================================
+   SINCRONIZAR CARRINHO
+
+   Atualiza os dados quando o usuário
+   retorna a uma página anteriormente
+   aberta ou altera o carrinho em outra aba.
+========================================= */
+
+function sincronizarCarrinho(limpar = false) {
+
+    if (!catalogoCompletoCarregado) {
+
+        return;
+    }
+
+    const elementoAtivo = document.activeElement;
+
+    const tinhaFoco =
+        listaItens.contains(elementoAtivo);
+
+    const id = tinhaFoco
+        ? elementoAtivo.dataset.productId
+        : null;
+
+    const acao = tinhaFoco
+        ? elementoAtivo.dataset.action
+        : null;
+
+    const indiceOriginal = carrinho.findIndex(
+        item => item.id === id
+    );
+
+    const posicaoInterna = carrinhoEstaAberto()
+        ? cartContent.scrollTop
+        : 0;
+
+    if (limpar) {
+
+        carrinho.length = 0;
+
+    } else {
+
+        armazenamento.carregarCarrinho(
+            catalogo,
+            carrinho
+        );
+    }
+
+    // Não gravar novamente durante a sincronização.
+
+    atualizarCarrinho(false);
+
+    if (tinhaFoco) {
+
+        restaurarFoco(
+            id,
+            acao,
+            indiceOriginal
+        );
+    }
+
+    if (carrinhoEstaAberto()) {
+
+        cartContent.scrollTop =
+            carrinho.length > 0
+                ? posicaoInterna
+                : 0;
+    }
+}
+
+
+/* =========================================
+   EVENTOS DE SINCRONIZAÇÃO
+========================================= */
+
+function configurarSincronizacao() {
+
+    // Retorno de uma página pelo cache de navegação.
+
+    window.addEventListener("pageshow", evento => {
+
+        if (evento.persisted) {
+
+            sincronizarCarrinho();
+        }
+    });
+
+    // Alterações feitas em outra aba.
+
+    window.addEventListener("storage", evento => {
+
+        if (
+            evento.key !== CONFIG.storageKey &&
+            evento.key !== null
+        ) {
+
+            return;
+        }
+
+        try {
+
+            if (
+                evento.storageArea !==
+                window.localStorage
+            ) {
+
+                return;
+            }
+
+        } catch {
+
+            return;
+        }
+
+        sincronizarCarrinho(
+            evento.newValue === null
+        );
+    });
 }
 
 
@@ -1030,49 +1360,91 @@ function atualizarCarrinho(salvar = true) {
    FINALIZAÇÃO DEMONSTRATIVA
 ========================================= */
 
-finalizar.addEventListener("click", () => {
+function configurarFinalizacao() {
 
-    if (carrinho.length === 0) {
-        return;
+    finalizar.addEventListener("click", () => {
+
+        if (carrinho.length === 0) {
+
+            return;
+        }
+
+        const quantidade =
+            calcularQuantidadeTotal();
+
+        const valor = formatarMoeda(
+            calcularValorTotal()
+        );
+
+        if (avisoCheckout) {
+
+            avisoCheckout.textContent =
+                `Simulação concluída! ` +
+                `Seu pedido possui ${quantidade} ` +
+                `${quantidade === 1 ? "item" : "itens"}, ` +
+                `no valor de ${valor}. ` +
+                `Nenhum pedido foi enviado.`;
+        }
+    });
+}
+
+
+/* =========================================
+   INICIALIZAR CARRINHO
+========================================= */
+
+export async function inicializarCarrinho() {
+
+    if (inicializado) {
+
+        return true;
     }
 
-    const quantidade = calcularQuantidadeTotal();
+    // Verificar elementos essenciais do resumo.
 
-    const valor = formatarMoeda(
-        calcularValorTotal()
+    if (
+        !resumo ||
+        !contador ||
+        !total ||
+        !finalizar ||
+        !listaItens
+    ) {
+
+        console.warn(
+            "[Forno & Massa] Estrutura do carrinho " +
+            "indisponível nesta página."
+        );
+
+        return false;
+    }
+
+    // Carregar todos os produtos do catálogo.
+
+    catalogoCompletoCarregado =
+        await carregarCatalogoOficial();
+
+    // Registrar somente os botões presentes.
+
+    registrarBotoesProdutos();
+
+    // Recuperar pedidos armazenados.
+
+    armazenamento.carregarCarrinho(
+        catalogo,
+        carrinho
     );
 
-    if (avisoCheckout) {
-
-        avisoCheckout.textContent =
-            `Simulação concluída! ` +
-            `Seu pedido possui ${quantidade} ` +
-            `${quantidade === 1 ? "item" : "itens"}, ` +
-            `no valor de ${valor}. ` +
-            `Nenhum pedido foi enviado.`;
-    }
-});
-
-
-export function inicializarCarrinho(catalogoCarregado) {
-    catalogoCompletoCarregado = catalogoCarregado;
-
-    // REGISTRAR PRODUTOS E BOTÕES
-
-    inicializarCatalogo();
-
-
-    // RECUPERAR PEDIDOS ARMAZENADOS
-
-    armazenamento.carregarCarrinho(catalogo, carrinho);
-
-
-    // CONFIGURAR O CARRINHO LATERAL
+    // Configurar interface e eventos.
 
     configurarCarrinhoLateral();
 
+    configurarEventosCarrinho();
 
-    // CONFIGURAR AVISOS ACESSÍVEIS
+    configurarFinalizacao();
+
+    configurarSincronizacao();
+
+    // Configurar avisos acessíveis.
 
     if (avisoCheckout) {
 
@@ -1087,8 +1459,20 @@ export function inicializarCarrinho(catalogoCarregado) {
         );
     }
 
-
-    // ATUALIZAR A INTERFACE INICIAL
+    // Atualizar interface sem sobrescrever dados.
 
     atualizarCarrinho(false);
+
+    inicializado = true;
+
+    console.info(
+        "[Forno & Massa] Carrinho inicializado."
+    );
+
+    return true;
 }
+
+
+/* =========================================
+   FIM DO MÓDULO
+========================================= */
