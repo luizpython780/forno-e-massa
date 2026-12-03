@@ -1,140 +1,74 @@
 
-/* =========================================
-   FORNO & MASSA
-   DEVWEB - PERSONALIZAÇÃO DE PIZZAS
-========================================= */
-
 import {
     CATEGORIAS,
     TAMANHOS,
-    buscarProduto
+    buscarProduto,
+    listarBordasPermitidas,
+    listarAdicionaisPermitidos
 } from "./catalogo.js";
 
-import {
-    focarSemRolar,
-    formatarMoeda
-} from "./utils.js";
-
-
-/* =========================================
-   CONFIGURAÇÕES
-========================================= */
+import { focarSemRolar, formatarMoeda } from "./utils.js";
 
 const TAMANHO_PADRAO = "M";
-
-
-/* =========================================
-   ESTADO DO MÓDULO
-========================================= */
+const BORDA_PADRAO = "tradicional";
+const LIMITE_OBSERVACOES = 250;
+const QUANTIDADE_MINIMA = 1;
+const QUANTIDADE_MAXIMA = 99;
 
 let elementos = null;
-
 let produtoAtual = null;
-
 let tamanhoAtual = null;
+let bordaAtual = null;
+let quantidadeAtual = QUANTIDADE_MINIMA;
+
+const adicionaisSelecionados = new Set();
 
 let elementoOrigem = null;
-
 let pressionouFundo = false;
-
-let posicaoAnterior = {
-    x: 0,
-    y: 0
-};
-
-
-/* =========================================
-   IDENTIFICAR ELEMENTOS DO HTML
-========================================= */
+let posicaoAnterior = { x: 0, y: 0 };
 
 function obterElementos() {
-
-    const dialogo = document.getElementById(
-        "customization-dialog"
-    );
+    const dialogo = document.getElementById("customization-dialog");
 
     if (!dialogo) {
         return null;
     }
 
+    const obter = id => document.getElementById(`customization-${id}`);
+
     return {
         dialogo,
+        formulario: obter("form"),
+        fechar: obter("close"),
+        cancelar: obter("cancel"),
+        conteudo: obter("content"),
 
-        formulario: document.getElementById(
-            "customization-form"
-        ),
+        imagem: obter("image-host"),
+        categoria: obter("category"),
+        nome: obter("product-name"),
+        descricao: obter("description"),
 
-        fechar: document.getElementById(
-            "customization-close"
-        ),
+        tamanho: obter("size-section"),
+        opcoesTamanho: obter("size-options"),
 
-        cancelar: document.getElementById(
-            "customization-cancel"
-        ),
+        borda: obter("border-section"),
+        opcoesBorda: obter("border-options"),
 
-        conteudo: document.getElementById(
-            "customization-content"
-        ),
+        adicionais: obter("extras-section"),
+        opcoesAdicionais: obter("extra-options"),
 
-        imagem: document.getElementById(
-            "customization-image-host"
-        ),
+        observacoes: obter("notes"),
+        contadorObservacoes: obter("notes-count"),
 
-        categoria: document.getElementById(
-            "customization-category"
-        ),
+        quantidade: obter("quantity"),
+        diminuir: obter("decrease"),
+        aumentar: obter("increase"),
 
-        nome: document.getElementById(
-            "customization-product-name"
-        ),
+        adicionar: obter("add"),
+        erro: obter("error"),
 
-        descricao: document.getElementById(
-            "customization-description"
-        ),
-
-        tamanho: document.getElementById(
-            "customization-size-section"
-        ),
-
-        opcoesTamanho: document.getElementById(
-            "customization-size-options"
-        ),
-
-        borda: document.getElementById(
-            "customization-border-section"
-        ),
-
-        adicionais: document.getElementById(
-            "customization-extras-section"
-        ),
-
-        observacoes: document.getElementById(
-            "customization-notes"
-        ),
-
-        diminuir: document.getElementById(
-            "customization-decrease"
-        ),
-
-        aumentar: document.getElementById(
-            "customization-increase"
-        ),
-
-        adicionar: document.getElementById(
-            "customization-add"
-        ),
-
-        erro: document.getElementById(
-            "customization-error"
-        ),
-
-        precoUnitario: document.getElementById(
-            "customization-unit-price"
-        ),
-
-        precoTotal: document.getElementById(
-            "customization-total"
-        ),
+        precoUnitario: obter("unit-price"),
+        precoTotal: obter("total"),
 
         resumoPrecos: dialogo.querySelector(
             ".customization-price-summary"
@@ -142,71 +76,32 @@ function obterElementos() {
     };
 }
 
-
-/* =========================================
-   VALIDAR ESTRUTURA
-========================================= */
-
 function estruturaValida(referencias) {
-
-    if (!referencias) {
-        return false;
-    }
-
-    const todosEncontrados = Object.values(
-        referencias
-    ).every(elemento => elemento !== null);
-
-    return (
-        todosEncontrados &&
+    return Boolean(
+        referencias &&
+        Object.values(referencias).every(elemento => elemento !== null) &&
         typeof referencias.dialogo.showModal === "function" &&
         typeof referencias.dialogo.close === "function"
     );
 }
 
-
-/* =========================================
-   VERIFICAR SE A JANELA ESTÁ ABERTA
-========================================= */
-
 export function personalizacaoEstaAberta() {
-
-    return Boolean(
-        elementos?.dialogo.open
-    );
+    return Boolean(elementos?.dialogo.open);
 }
 
-
-/* =========================================
-   LOCALIZAR BOTÃO DO PRODUTO
-========================================= */
-
 function localizarBotaoProduto(produtoId) {
-
-    const cards = document.querySelectorAll(
-        "#product-grid .pizza-card"
-    );
+    const cards = document.querySelectorAll("#product-grid .pizza-card");
 
     for (const card of cards) {
-
         if (card.dataset.productId === produtoId) {
-
-            return card.querySelector(
-                ".add-button"
-            );
+            return card.querySelector(".add-button");
         }
     }
 
     return null;
 }
 
-
-/* =========================================
-   OBTER NOME DA CATEGORIA
-========================================= */
-
 function obterNomeCategoria(categoriaId) {
-
     const categoria = CATEGORIAS.find(
         item => item.id === categoriaId
     );
@@ -214,603 +109,640 @@ function obterNomeCategoria(categoriaId) {
     return categoria?.nome || "Pizza artesanal";
 }
 
-
-/* =========================================
-   CARREGAR IMAGEM DO PRODUTO
-========================================= */
-
 function carregarImagem(produto) {
-
     const recipiente = elementos.imagem;
-
     recipiente.replaceChildren();
 
     if (!produto.imagem) {
-
         recipiente.textContent = "Foto em breve";
-
         return;
     }
 
     const imagem = document.createElement("img");
 
     imagem.alt = `Foto ilustrativa de ${produto.nome}`;
-
     imagem.width = 800;
-
     imagem.height = 600;
-
     imagem.decoding = "async";
 
-
-    // TRATAR FALHAS DE CARREGAMENTO
-
     imagem.addEventListener("error", () => {
-
         if (imagem.parentElement === recipiente) {
-
-            recipiente.textContent =
-                "Foto indisponível";
+            recipiente.textContent = "Foto indisponível";
         }
-
-    }, {
-        once: true
-    });
+    }, { once: true });
 
     recipiente.appendChild(imagem);
-
     imagem.src = produto.imagem;
 }
 
-
-/* =========================================
-   CARREGAR INFORMAÇÕES DA PIZZA
-========================================= */
-
 function carregarInformacoes(produto) {
-
-    elementos.categoria.textContent =
-        obterNomeCategoria(produto.categoria);
-
-    elementos.nome.textContent =
-        produto.nome;
-
-    elementos.descricao.textContent =
-        produto.descricao;
+    elementos.categoria.textContent = obterNomeCategoria(produto.categoria);
+    elementos.nome.textContent = produto.nome;
+    elementos.descricao.textContent = produto.descricao;
 
     carregarImagem(produto);
 }
 
-
-/* =========================================
-   MENSAGENS DE VALIDAÇÃO
-========================================= */
-
 function limparMensagem() {
-
     elementos.erro.textContent = "";
-
     elementos.erro.hidden = true;
 }
 
 function exibirMensagem(mensagem) {
-
     elementos.erro.textContent = mensagem;
-
     elementos.erro.hidden = false;
 }
 
-
-/* =========================================
-   VALIDAR PREÇO EM CENTAVOS
-========================================= */
-
 function precoValido(preco) {
+    return Number.isSafeInteger(preco) && preco > 0;
+}
 
+function acrescimoValido(preco) {
+    return Number.isSafeInteger(preco) && preco >= 0;
+}
+
+function quantidadeValida(quantidade) {
     return (
-        Number.isSafeInteger(preco) &&
-        preco > 0
+        Number.isSafeInteger(quantidade) &&
+        quantidade >= QUANTIDADE_MINIMA &&
+        quantidade <= QUANTIDADE_MAXIMA
     );
 }
 
-
-/* =========================================
-   OBTER TAMANHOS DISPONÍVEIS
-========================================= */
+function produtoPersonalizavel(produto) {
+    return Boolean(
+        produto &&
+        produto.disponivel &&
+        produto.tipo === "pizza" &&
+        produto.personalizavel
+    );
+}
 
 function obterTamanhosDisponiveis(produto) {
-
-    if (
-        !produto ||
-        !produto.precos ||
-        !produto.personalizavel
-    ) {
-
+    if (!produtoPersonalizavel(produto) || !produto.precos) {
         return [];
     }
 
-    return TAMANHOS.filter(tamanho => {
-
-        const possuiPreco = Object.hasOwn(
-            produto.precos,
-            tamanho.id
-        );
-
-        return (
-            possuiPreco &&
-            precoValido(
-                produto.precos[tamanho.id]
-            )
-        );
-    });
+    return TAMANHOS.filter(tamanho =>
+        Object.hasOwn(produto.precos, tamanho.id) &&
+        precoValido(produto.precos[tamanho.id])
+    );
 }
 
-
-/* =========================================
-   OBTER PREÇO DO TAMANHO SELECIONADO
-========================================= */
-
 function obterPrecoTamanho() {
+    const permitido = obterTamanhosDisponiveis(produtoAtual)
+        .some(tamanho => tamanho.id === tamanhoAtual);
 
-    if (!produtoAtual || !tamanhoAtual) {
-
-        return null;
-    }
-
-    const tamanhoPermitido =
-        obterTamanhosDisponiveis(produtoAtual)
-            .some(tamanho => {
-
-                return tamanho.id === tamanhoAtual;
-            });
-
-    if (!tamanhoPermitido) {
-
-        return null;
-    }
-
-    const preco =
-        produtoAtual.precos[tamanhoAtual];
-
-    return precoValido(preco)
-        ? preco
+    return permitido
+        ? produtoAtual.precos[tamanhoAtual]
         : null;
 }
 
+function opcaoValida(opcao) {
+    return Boolean(
+        opcao &&
+        typeof opcao.id === "string" &&
+        opcao.id.trim() &&
+        typeof opcao.nome === "string" &&
+        opcao.nome.trim() &&
+        acrescimoValido(opcao.precoCentavos)
+    );
+}
 
-/* =========================================
-   ATUALIZAR PREÇOS
-========================================= */
+function obterBordasDisponiveis(produto) {
+    if (!produtoPersonalizavel(produto)) {
+        return [];
+    }
+
+    return listarBordasPermitidas(produto.id).filter(opcaoValida);
+}
+
+function obterPrecoBorda() {
+    const borda = obterBordasDisponiveis(produtoAtual)
+        .find(item => item.id === bordaAtual);
+
+    return borda ? borda.precoCentavos : null;
+}
+
+function obterAdicionaisDisponiveis(produto) {
+    if (!produtoPersonalizavel(produto)) {
+        return [];
+    }
+
+    return listarAdicionaisPermitidos(produto.id).filter(opcaoValida);
+}
+
+function obterPrecoAdicionais() {
+    const disponiveis = new Map(
+        obterAdicionaisDisponiveis(produtoAtual)
+            .map(adicional => [adicional.id, adicional])
+    );
+
+    let total = 0;
+
+    for (const id of adicionaisSelecionados) {
+        const adicional = disponiveis.get(id);
+
+        if (!adicional) {
+            return null;
+        }
+
+        total += adicional.precoCentavos;
+
+        if (!acrescimoValido(total)) {
+            return null;
+        }
+    }
+
+    return total;
+}
+
+// Os valores permanecem em centavos durante todo o cálculo.
+function calcularPrecoUnitario() {
+    const base = obterPrecoTamanho();
+    const borda = obterPrecoBorda();
+    const adicionais = obterPrecoAdicionais();
+
+    if (
+        base === null ||
+        borda === null ||
+        adicionais === null
+    ) {
+        return null;
+    }
+
+    const preco = base + borda + adicionais;
+
+    return precoValido(preco) ? preco : null;
+}
+
+function calcularPrecos() {
+    const unitario = calcularPrecoUnitario();
+
+    if (
+        unitario === null ||
+        !quantidadeValida(quantidadeAtual)
+    ) {
+        return null;
+    }
+
+    const total = unitario * quantidadeAtual;
+
+    if (!precoValido(total)) {
+        return null;
+    }
+
+    return { unitario, total };
+}
 
 function atualizarPrecos() {
+    const precos = calcularPrecos();
 
-    const preco = obterPrecoTamanho();
+    if (!precos) {
+        elementos.precoUnitario.textContent = formatarMoeda(0);
+        elementos.precoTotal.textContent = formatarMoeda(0);
+        elementos.resumoPrecos.hidden = true;
 
-    if (preco === null) {
-
-        elementos.precoUnitario.textContent =
-            "R$ 0,00";
-
-        elementos.precoTotal.textContent =
-            "R$ 0,00";
+        exibirMensagem(
+            "Não foi possível calcular o preço desta configuração."
+        );
 
         return false;
     }
 
+    elementos.precoUnitario.textContent = formatarMoeda(
+        precos.unitario
+    );
 
-    // PREÇO UNITÁRIO
+    elementos.precoTotal.textContent = formatarMoeda(
+        precos.total
+    );
 
-    elementos.precoUnitario.textContent =
-        formatarMoeda(preco);
+    elementos.resumoPrecos.hidden = false;
 
-
-    // PREÇO TOTAL
-
-    // Nesta etapa, a quantidade permanece
-    // fixa em uma unidade.
-
-    elementos.precoTotal.textContent =
-        formatarMoeda(preco);
+    limparMensagem();
 
     return true;
 }
 
+function criarSpan(classe, texto) {
+    const span = document.createElement("span");
 
-/* =========================================
-   CRIAR CARD DE TAMANHO
-========================================= */
+    span.className = classe;
+    span.textContent = texto;
 
-function criarOpcaoTamanho(tamanho, produto) {
+    return span;
+}
 
-    const opcao = document.createElement("label");
-
-    opcao.className =
-        "customization-size-option";
-
-
-    // CAMPO DE SELEÇÃO
-
+function criarRadio(nome, id, selecionado) {
     const input = document.createElement("input");
 
     input.type = "radio";
-
-    input.name = "tamanho";
-
-    input.value = tamanho.id;
-
+    input.name = nome;
+    input.value = id;
     input.required = true;
+    input.checked = selecionado;
 
-    input.checked =
-        tamanho.id === tamanhoAtual;
+    return input;
+}
 
+function criarCheckbox(nome, id, selecionado) {
+    const input = document.createElement("input");
 
-    // CÓDIGO DO TAMANHO
+    input.type = "checkbox";
+    input.name = nome;
+    input.value = id;
+    input.checked = selecionado;
 
-    const codigo = document.createElement("span");
+    return input;
+}
 
-    codigo.className =
-        "customization-size-code";
-
-    codigo.textContent = tamanho.id;
-
-
-    // NOME DO TAMANHO
-
-    const nome = document.createElement("span");
-
-    nome.className =
-        "customization-size-name";
-
-    nome.textContent = tamanho.nome;
-
-
-    // DIÂMETRO
-
-    const diametro = document.createElement("span");
-
-    diametro.className =
-        "customization-size-details";
-
-    diametro.textContent =
-        `${tamanho.diametro} cm`;
-
-
-    // QUANTIDADE DE FATIAS
-
-    const fatias = document.createElement("span");
-
-    fatias.className =
-        "customization-size-details";
-
-    fatias.textContent =
-        `${tamanho.fatias} fatias`;
-
-
-    // PREÇO
-
-    const preco = document.createElement("span");
-
-    preco.className =
-        "customization-size-price";
-
-    preco.textContent = formatarMoeda(
-        produto.precos[tamanho.id]
-    );
-
-
-    // MONTAR CARD
+function criarOpcaoTamanho(tamanho, produto) {
+    const opcao = document.createElement("label");
+    opcao.className = "customization-size-option";
 
     opcao.append(
-        input,
-        codigo,
-        nome,
-        diametro,
-        fatias,
-        preco
+        criarRadio(
+            "tamanho",
+            tamanho.id,
+            tamanho.id === tamanhoAtual
+        ),
+        criarSpan("customization-size-code", tamanho.id),
+        criarSpan("customization-size-name", tamanho.nome),
+        criarSpan("customization-size-details", `${tamanho.diametro} cm`),
+        criarSpan("customization-size-details", `${tamanho.fatias} fatias`),
+        criarSpan(
+            "customization-size-price",
+            formatarMoeda(produto.precos[tamanho.id])
+        )
     );
 
     return opcao;
 }
 
-
-/* =========================================
-   CARREGAR TAMANHOS DA PIZZA
-========================================= */
-
 function carregarTamanhos(produto) {
-
-    const tamanhosDisponiveis =
-        obterTamanhosDisponiveis(produto);
+    const tamanhos = obterTamanhosDisponiveis(produto);
 
     elementos.opcoesTamanho.replaceChildren();
+    elementos.tamanho.hidden = tamanhos.length === 0;
 
     tamanhoAtual = null;
 
-
-    // VERIFICAR DISPONIBILIDADE
-
-    if (tamanhosDisponiveis.length === 0) {
-
-        elementos.tamanho.hidden = true;
-
-        elementos.resumoPrecos.hidden = true;
-
-        exibirMensagem(
-            "Nenhum tamanho está disponível " +
-            "para esta pizza."
-        );
-
+    if (tamanhos.length === 0) {
         return false;
     }
 
-
-    // SELECIONAR O TAMANHO PADRÃO
-
-    const tamanhoPadrao =
-        tamanhosDisponiveis.find(
-            tamanho => tamanho.id === TAMANHO_PADRAO
-        );
-
-    tamanhoAtual =
-        tamanhoPadrao?.id ||
-        tamanhosDisponiveis[0].id;
-
-
-    // GERAR AS OPÇÕES
-
-    const fragmento =
-        document.createDocumentFragment();
-
-    tamanhosDisponiveis.forEach(tamanho => {
-
-        const opcao = criarOpcaoTamanho(
-            tamanho,
-            produto
-        );
-
-        fragmento.appendChild(opcao);
-    });
-
-    elementos.opcoesTamanho.replaceChildren(
-        fragmento
+    const padrao = tamanhos.find(
+        tamanho => tamanho.id === TAMANHO_PADRAO
     );
 
+    tamanhoAtual = padrao?.id || tamanhos[0].id;
 
-    // EXIBIR TAMANHOS E PREÇOS
+    const fragmento = document.createDocumentFragment();
 
-    elementos.tamanho.hidden = false;
+    for (const tamanho of tamanhos) {
+        fragmento.appendChild(criarOpcaoTamanho(tamanho, produto));
+    }
 
-    elementos.resumoPrecos.hidden = false;
-
-    atualizarPrecos();
+    elementos.opcoesTamanho.replaceChildren(fragmento);
 
     return true;
 }
 
-
-/* =========================================
-   ALTERAR TAMANHO SELECIONADO
-========================================= */
-
 function selecionarTamanho(tamanhoId) {
+    const permitido = obterTamanhosDisponiveis(produtoAtual)
+        .some(tamanho => tamanho.id === tamanhoId);
 
-    if (!produtoAtual) {
-
-        return false;
-    }
-
-    const tamanhoPermitido =
-        obterTamanhosDisponiveis(produtoAtual)
-            .some(tamanho => {
-
-                return tamanho.id === tamanhoId;
-            });
-
-    if (!tamanhoPermitido) {
-
+    if (!permitido) {
         return false;
     }
 
     tamanhoAtual = tamanhoId;
+    atualizarPrecos();
 
-    limparMensagem();
+    return true;
+}
+
+function criarOpcaoComPreco(input, nome, descricao, precoCentavos) {
+    const opcao = document.createElement("label");
+    opcao.className = "customization-option";
+
+    const info = document.createElement("span");
+    info.className = "customization-option-info";
+
+    info.append(criarSpan("customization-option-name", nome));
+
+    if (descricao) {
+        info.append(
+            criarSpan("customization-option-description", descricao)
+        );
+    }
+
+    const gratis = precoCentavos === 0;
+
+    const preco = criarSpan(
+        "customization-option-price",
+        gratis ? "Grátis" : `+ ${formatarMoeda(precoCentavos)}`
+    );
+
+    preco.classList.toggle("is-free", gratis);
+
+    opcao.append(input, info, preco);
+
+    return opcao;
+}
+
+function criarOpcaoBorda(borda) {
+    const input = criarRadio(
+        "borda",
+        borda.id,
+        borda.id === bordaAtual
+    );
+
+    const descricao = borda.id === BORDA_PADRAO
+        ? "Sem recheio adicional"
+        : "Borda recheada";
+
+    return criarOpcaoComPreco(
+        input,
+        borda.nome,
+        descricao,
+        borda.precoCentavos
+    );
+}
+
+function carregarBordas(produto) {
+    const bordas = obterBordasDisponiveis(produto);
+
+    elementos.opcoesBorda.replaceChildren();
+    elementos.borda.hidden = bordas.length === 0;
+
+    bordaAtual = null;
+
+    if (bordas.length === 0) {
+        return false;
+    }
+
+    const padrao = bordas.find(
+        borda => borda.id === BORDA_PADRAO
+    );
+
+    bordaAtual = padrao?.id || bordas[0].id;
+
+    const fragmento = document.createDocumentFragment();
+
+    for (const borda of bordas) {
+        fragmento.appendChild(criarOpcaoBorda(borda));
+    }
+
+    elementos.opcoesBorda.replaceChildren(fragmento);
+
+    return true;
+}
+
+function selecionarBorda(bordaId) {
+    const permitida = obterBordasDisponiveis(produtoAtual)
+        .some(borda => borda.id === bordaId);
+
+    if (!permitida) {
+        return false;
+    }
+
+    bordaAtual = bordaId;
+    atualizarPrecos();
+
+    return true;
+}
+
+function criarOpcaoAdicional(adicional) {
+    const input = criarCheckbox(
+        "adicionais",
+        adicional.id,
+        adicionaisSelecionados.has(adicional.id)
+    );
+
+    return criarOpcaoComPreco(
+        input,
+        adicional.nome,
+        "",
+        adicional.precoCentavos
+    );
+}
+
+function carregarAdicionais(produto) {
+    const adicionais = obterAdicionaisDisponiveis(produto);
+
+    adicionaisSelecionados.clear();
+    elementos.opcoesAdicionais.replaceChildren();
+    elementos.adicionais.hidden = adicionais.length === 0;
+
+    if (adicionais.length === 0) {
+        return;
+    }
+
+    const fragmento = document.createDocumentFragment();
+
+    for (const adicional of adicionais) {
+        fragmento.appendChild(criarOpcaoAdicional(adicional));
+    }
+
+    elementos.opcoesAdicionais.replaceChildren(fragmento);
+}
+
+function selecionarAdicional(adicionalId, selecionado) {
+    const permitido = obterAdicionaisDisponiveis(produtoAtual)
+        .some(adicional => adicional.id === adicionalId);
+
+    if (!permitido) {
+        return false;
+    }
+
+    if (selecionado) {
+        adicionaisSelecionados.add(adicionalId);
+    } else {
+        adicionaisSelecionados.delete(adicionalId);
+    }
 
     atualizarPrecos();
 
     return true;
 }
 
+function atualizarContadorObservacoes() {
+    const campo = elementos.observacoes;
 
-/* =========================================
-   SINCRONIZAR SELEÇÃO VISUAL
-========================================= */
+    if (campo.value.length > LIMITE_OBSERVACOES) {
+        campo.value = campo.value.slice(0, LIMITE_OBSERVACOES);
+    }
 
-function sincronizarTamanhoSelecionado() {
+    const quantidade = campo.value.length;
 
-    const opcoes =
-        elementos.opcoesTamanho.querySelectorAll(
-            'input[type="radio"][name="tamanho"]'
-        );
-
-    opcoes.forEach(input => {
-
-        input.checked =
-            input.value === tamanhoAtual;
-    });
+    elementos.contadorObservacoes.textContent =
+        `${quantidade}/${LIMITE_OBSERVACOES} caracteres`;
 }
 
+function prepararObservacoes() {
+    const campo = elementos.observacoes;
 
-/* =========================================
-   PREPARAR CONTROLES DA JANELA
-========================================= */
+    campo.value = "";
+    campo.disabled = false;
+    campo.required = false;
+    campo.maxLength = LIMITE_OBSERVACOES;
+
+    const secao = campo.closest(".customization-section");
+
+    if (secao) {
+        secao.hidden = false;
+    }
+
+    atualizarContadorObservacoes();
+}
+
+function atualizarControlesQuantidade() {
+    elementos.quantidade.textContent = String(quantidadeAtual);
+
+    elementos.diminuir.disabled =
+        quantidadeAtual <= QUANTIDADE_MINIMA;
+
+    elementos.aumentar.disabled =
+        quantidadeAtual >= QUANTIDADE_MAXIMA;
+}
+
+function prepararQuantidade() {
+    quantidadeAtual = QUANTIDADE_MINIMA;
+
+    const secao = elementos.quantidade.closest(
+        ".customization-quantity-section"
+    );
+
+    if (secao) {
+        secao.hidden = false;
+    }
+
+    atualizarControlesQuantidade();
+}
+
+function alterarQuantidade(novaQuantidade) {
+    if (
+        !personalizacaoEstaAberta() ||
+        !produtoAtual ||
+        !quantidadeValida(novaQuantidade)
+    ) {
+        return false;
+    }
+
+    quantidadeAtual = novaQuantidade;
+
+    atualizarControlesQuantidade();
+    atualizarPrecos();
+
+    return true;
+}
+
+function sincronizarSelecao(recipiente, nome, valor) {
+    const opcoes = recipiente.querySelectorAll(
+        `input[type="radio"][name="${nome}"]`
+    );
+
+    for (const input of opcoes) {
+        input.checked = input.value === valor;
+    }
+}
+
+function sincronizarAdicionais() {
+    const opcoes = elementos.opcoesAdicionais.querySelectorAll(
+        'input[type="checkbox"][name="adicionais"]'
+    );
+
+    for (const input of opcoes) {
+        input.checked = adicionaisSelecionados.has(input.value);
+    }
+}
+
+function limparConfiguracao() {
+    tamanhoAtual = null;
+    bordaAtual = null;
+    quantidadeAtual = QUANTIDADE_MINIMA;
+
+    adicionaisSelecionados.clear();
+
+    if (elementos) {
+        elementos.observacoes.value = "";
+
+        atualizarContadorObservacoes();
+        atualizarControlesQuantidade();
+    }
+}
 
 function prepararControles() {
-
     elementos.formulario.reset();
 
     limparMensagem();
-
-    tamanhoAtual = null;
-
-
-    // TAMANHOS
+    limparConfiguracao();
 
     elementos.opcoesTamanho.replaceChildren();
+    elementos.opcoesBorda.replaceChildren();
+    elementos.opcoesAdicionais.replaceChildren();
 
     elementos.tamanho.hidden = true;
-
-
-    // BORDAS E ADICIONAIS
-
     elementos.borda.hidden = true;
-
     elementos.adicionais.hidden = true;
 
+    prepararObservacoes();
+    prepararQuantidade();
 
-    // OBSERVAÇÕES
-
-    elementos.observacoes.disabled = true;
-
-    const secaoObservacoes =
-        elementos.observacoes.closest(
-            ".customization-section"
-        );
-
-    if (secaoObservacoes) {
-
-        secaoObservacoes.hidden = true;
-    }
-
-
-    // QUANTIDADE
-
-    elementos.diminuir.disabled = true;
-
-    elementos.aumentar.disabled = true;
-
-    const secaoQuantidade =
-        elementos.diminuir.closest(
-            ".customization-quantity-section"
-        );
-
-    if (secaoQuantidade) {
-
-        secaoQuantidade.hidden = true;
-    }
-
-
-    // PREÇOS
-
-    elementos.precoUnitario.textContent =
-        "R$ 0,00";
-
-    elementos.precoTotal.textContent =
-        "R$ 0,00";
-
+    elementos.precoUnitario.textContent = formatarMoeda(0);
+    elementos.precoTotal.textContent = formatarMoeda(0);
     elementos.resumoPrecos.hidden = true;
 
-
-    // CONFIRMAÇÃO
-
-    // A adição de pizzas personalizadas
-    // será habilitada após a integração
-    // com o módulo do carrinho.
-
+    // A confirmação será liberada após a integração com o carrinho.
     elementos.adicionar.disabled = true;
 }
 
-
-/* =========================================
-   ABRIR PERSONALIZAÇÃO
-========================================= */
-
-export function abrirPersonalizacao(
-    produtoId,
-    origem = null
-) {
-
+export function abrirPersonalizacao(produtoId, origem = null) {
     const produto = buscarProduto(produtoId);
 
-
-    // PERMITIR APENAS PIZZAS DISPONÍVEIS
-
-    if (
-        !produto ||
-        !produto.disponivel ||
-        produto.tipo !== "pizza" ||
-        !produto.personalizavel
-    ) {
-
+    if (!produtoPersonalizavel(produto)) {
         console.warn(
-            "[Forno & Massa] Produto indisponível " +
-            "para personalização."
+            "[Forno & Massa] Produto indisponível para personalização."
         );
-
         return false;
     }
-
-
-    // INICIALIZAR MÓDULO
 
     if (!inicializarPersonalizacao()) {
-
         return false;
     }
-
-
-    // EVITAR DOIS DIÁLOGOS ABERTOS
 
     if (document.querySelector("dialog[open]")) {
-
         return false;
     }
-
-
-    // GUARDAR POSIÇÃO DA PÁGINA
 
     posicaoAnterior = {
         x: window.scrollX,
         y: window.scrollY
     };
 
-
-    // GUARDAR ELEMENTO DE ORIGEM
-
-    elementoOrigem =
-        origem instanceof HTMLElement
-            ? origem
-            : localizarBotaoProduto(produto.id);
-
-
-    // DEFINIR PRODUTO ATUAL
+    elementoOrigem = origem instanceof HTMLElement
+        ? origem
+        : localizarBotaoProduto(produto.id);
 
     produtoAtual = produto;
-
     pressionouFundo = false;
 
-
-    // PREPARAR A INTERFACE
-
     prepararControles();
-
     carregarInformacoes(produto);
-
     carregarTamanhos(produto);
-
-
-    // ABRIR JANELA NATIVA
+    carregarBordas(produto);
+    carregarAdicionais(produto);
+    atualizarPrecos();
 
     try {
-
         elementos.dialogo.showModal();
-
     } catch (erro) {
-
         produtoAtual = null;
-
-        tamanhoAtual = null;
-
         elementoOrigem = null;
+
+        limparConfiguracao();
 
         console.warn(
             "[Forno & Massa] Falha ao abrir personalização.",
@@ -820,25 +752,14 @@ export function abrirPersonalizacao(
         return false;
     }
 
-
-    // POSICIONAR CONTEÚDO E FOCO
-
     elementos.conteudo.scrollTop = 0;
-
     focarSemRolar(elementos.fechar);
 
     return true;
 }
 
-
-/* =========================================
-   FECHAR PERSONALIZAÇÃO
-========================================= */
-
 export function fecharPersonalizacao() {
-
     if (!personalizacaoEstaAberta()) {
-
         return false;
     }
 
@@ -847,61 +768,28 @@ export function fecharPersonalizacao() {
     return true;
 }
 
-
-/* =========================================
-   RESTAURAR POSIÇÃO DA PÁGINA
-========================================= */
-
 function restaurarPagina() {
-
     if (personalizacaoEstaAberta()) {
-
         return;
     }
 
     const origem = elementoOrigem;
-
     const produtoId = produtoAtual?.id;
-
-    const posicao = {
-        ...posicaoAnterior
-    };
-
-
-    // LIMPAR ESTADO DA PERSONALIZAÇÃO
+    const posicao = { ...posicaoAnterior };
 
     produtoAtual = null;
-
-    tamanhoAtual = null;
-
     elementoOrigem = null;
-
     pressionouFundo = false;
 
-
-    // NÃO INTERFERIR COM OUTRO DIÁLOGO
+    limparConfiguracao();
 
     if (document.querySelector("dialog[open]")) {
-
         return;
     }
 
-
-    // RESTAURAR FOCO
-
-    const focoRestaurado = focarSemRolar(
-        origem
-    );
-
-    if (!focoRestaurado && produtoId) {
-
-        focarSemRolar(
-            localizarBotaoProduto(produtoId)
-        );
+    if (!focarSemRolar(origem) && produtoId) {
+        focarSemRolar(localizarBotaoProduto(produtoId));
     }
-
-
-    // RESTAURAR POSIÇÃO EXATA
 
     window.scrollTo({
         left: posicao.x,
@@ -910,20 +798,12 @@ function restaurarPagina() {
     });
 }
 
-
-/* =========================================
-   IDENTIFICAR CLIQUE FORA DA JANELA
-========================================= */
-
 function eventoForaDaJanela(evento) {
-
     if (evento.target !== elementos.dialogo) {
-
         return false;
     }
 
-    const limites =
-        elementos.dialogo.getBoundingClientRect();
+    const limites = elementos.dialogo.getBoundingClientRect();
 
     return (
         evento.clientX < limites.left ||
@@ -933,165 +813,152 @@ function eventoForaDaJanela(evento) {
     );
 }
 
+function configurarSelecao(
+    recipiente,
+    nome,
+    selecionar,
+    obterAtual,
+    mensagem
+) {
+    recipiente.addEventListener("change", evento => {
+        const input = evento.target;
 
-/* =========================================
-   CONFIGURAR EVENTOS
-========================================= */
-
-function configurarEventos() {
-
-
-    // ALTERAR TAMANHO
-
-    elementos.opcoesTamanho.addEventListener(
-        "change",
-        evento => {
-
-            const input = evento.target;
-
-            if (
-                !(input instanceof HTMLInputElement) ||
-                input.type !== "radio" ||
-                input.name !== "tamanho" ||
-                !input.checked
-            ) {
-
-                return;
-            }
-
-            if (!selecionarTamanho(input.value)) {
-
-                sincronizarTamanhoSelecionado();
-
-                exibirMensagem(
-                    "O tamanho selecionado " +
-                    "não está disponível."
-                );
-            }
+        if (
+            !personalizacaoEstaAberta() ||
+            !(input instanceof HTMLInputElement) ||
+            input.type !== "radio" ||
+            input.name !== nome ||
+            !input.checked
+        ) {
+            return;
         }
-    );
 
-
-    // FECHAR PELO BOTÃO X
-
-    elementos.fechar.addEventListener(
-        "click",
-        fecharPersonalizacao
-    );
-
-
-    // VOLTAR AO CARDÁPIO
-
-    elementos.cancelar.addEventListener(
-        "click",
-        fecharPersonalizacao
-    );
-
-
-    // FECHAR PELA TECLA ESCAPE
-
-    elementos.dialogo.addEventListener(
-        "cancel",
-        evento => {
-
-            evento.preventDefault();
-
-            fecharPersonalizacao();
+        if (!selecionar(input.value)) {
+            sincronizarSelecao(recipiente, nome, obterAtual());
+            exibirMensagem(mensagem);
         }
-    );
-
-
-    // IDENTIFICAR PRESSIONAMENTO DO FUNDO
-
-    elementos.dialogo.addEventListener(
-        "pointerdown",
-        evento => {
-
-            pressionouFundo =
-                eventoForaDaJanela(evento);
-        }
-    );
-
-
-    // CANCELAR PRESSIONAMENTO
-
-    elementos.dialogo.addEventListener(
-        "pointercancel",
-        () => {
-
-            pressionouFundo = false;
-        }
-    );
-
-
-    // FECHAR AO CLICAR NO FUNDO
-
-    elementos.dialogo.addEventListener(
-        "click",
-        evento => {
-
-            const deveFechar =
-                pressionouFundo &&
-                eventoForaDaJanela(evento);
-
-            pressionouFundo = false;
-
-            if (deveFechar) {
-
-                fecharPersonalizacao();
-            }
-        }
-    );
-
-
-    // RESTAURAR PÁGINA APÓS FECHAR
-
-    elementos.dialogo.addEventListener(
-        "close",
-        restaurarPagina
-    );
-
-
-    // IMPEDIR ENVIO PREMATURO
-
-    elementos.formulario.addEventListener(
-        "submit",
-        evento => {
-
-            evento.preventDefault();
-        }
-    );
+    });
 }
 
+function configurarEventosAdicionais() {
+    elementos.opcoesAdicionais.addEventListener("change", evento => {
+        const input = evento.target;
 
-/* =========================================
-   INICIALIZAR PERSONALIZAÇÃO
-========================================= */
+        if (
+            !personalizacaoEstaAberta() ||
+            !(input instanceof HTMLInputElement) ||
+            input.type !== "checkbox" ||
+            input.name !== "adicionais"
+        ) {
+            return;
+        }
+
+        if (!selecionarAdicional(input.value, input.checked)) {
+            sincronizarAdicionais();
+
+            exibirMensagem(
+                "O ingrediente selecionado não está disponível para esta pizza."
+            );
+        }
+    });
+}
+
+function configurarEventosObservacoes() {
+    elementos.observacoes.addEventListener("input", () => {
+        if (personalizacaoEstaAberta()) {
+            atualizarContadorObservacoes();
+        }
+    });
+}
+
+function configurarEventosQuantidade() {
+    elementos.diminuir.addEventListener("click", () => {
+        const alterada = alterarQuantidade(quantidadeAtual - 1);
+
+        if (alterada && elementos.diminuir.disabled) {
+            focarSemRolar(elementos.aumentar);
+        }
+    });
+
+    elementos.aumentar.addEventListener("click", () => {
+        const alterada = alterarQuantidade(quantidadeAtual + 1);
+
+        if (alterada && elementos.aumentar.disabled) {
+            focarSemRolar(elementos.diminuir);
+        }
+    });
+}
+
+function configurarEventos() {
+    configurarSelecao(
+        elementos.opcoesTamanho,
+        "tamanho",
+        selecionarTamanho,
+        () => tamanhoAtual,
+        "O tamanho selecionado não está disponível."
+    );
+
+    configurarSelecao(
+        elementos.opcoesBorda,
+        "borda",
+        selecionarBorda,
+        () => bordaAtual,
+        "A borda selecionada não está disponível para esta pizza."
+    );
+
+    configurarEventosAdicionais();
+    configurarEventosObservacoes();
+    configurarEventosQuantidade();
+
+    elementos.fechar.addEventListener("click", fecharPersonalizacao);
+    elementos.cancelar.addEventListener("click", fecharPersonalizacao);
+
+    elementos.dialogo.addEventListener("cancel", evento => {
+        evento.preventDefault();
+        fecharPersonalizacao();
+    });
+
+    elementos.dialogo.addEventListener("pointerdown", evento => {
+        pressionouFundo = eventoForaDaJanela(evento);
+    });
+
+    elementos.dialogo.addEventListener("pointercancel", () => {
+        pressionouFundo = false;
+    });
+
+    elementos.dialogo.addEventListener("click", evento => {
+        const deveFechar =
+            pressionouFundo && eventoForaDaJanela(evento);
+
+        pressionouFundo = false;
+
+        if (deveFechar) {
+            fecharPersonalizacao();
+        }
+    });
+
+    elementos.dialogo.addEventListener("close", restaurarPagina);
+
+    elementos.formulario.addEventListener("submit", evento => {
+        evento.preventDefault();
+    });
+}
 
 export function inicializarPersonalizacao() {
-
-    // EVITAR EVENTOS DUPLICADOS
-
     if (elementos) {
-
         return true;
     }
 
     const referencias = obterElementos();
 
     if (!estruturaValida(referencias)) {
-
-        console.warn(
-            "[Forno & Massa] Personalização indisponível."
-        );
-
+        console.warn("[Forno & Massa] Personalização indisponível.");
         return false;
     }
 
     elementos = referencias;
 
     prepararControles();
-
     configurarEventos();
 
     console.info(
@@ -1100,8 +967,3 @@ export function inicializarPersonalizacao() {
 
     return true;
 }
-
-
-/* =========================================
-   FIM DO MÓDULO
-========================================= */
